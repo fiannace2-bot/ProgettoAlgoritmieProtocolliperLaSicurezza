@@ -12,7 +12,7 @@ Server coinvolti:
 - Tallying Server: http://127.0.0.1:5003
 
 Flusso dimostrato:
-1. inizializzazione dati demo;
+1. controllo dei server attivi;
 2. autenticazione dello studente;
 3. ricezione del token firmato revotable;
 4. primo voto;
@@ -22,6 +22,10 @@ Flusso dimostrato:
 8. invio del TallyInput al Tallying Server;
 9. scrutinio e risultato finale firmato;
 10. audit finale del processo elettorale.
+
+Nota:
+Questo file NON sovrascrive authorized_students.json.
+La lista degli studenti autorizzati deve essere già presente in data/authorized_students.json.
 """
 
 import json
@@ -58,43 +62,34 @@ TALLYING_SERVER_URL = "http://127.0.0.1:5003"
 
 def initialize_demo_data() -> None:
     """
-    Inizializza i file JSON usati dal prototipo.
+    Inizializza solo i file generati durante la demo.
 
-    Questa funzione permette di ripartire da una situazione pulita
-    ogni volta che viene eseguita la demo.
+    IMPORTANTE:
+    Questo metodo non modifica authorized_students.json, perché quel file
+    rappresenta la lista ufficiale degli studenti autorizzati.
+
+    Vengono invece svuotati:
+    - issued_tokens.json;
+    - votes.json;
+    - bulletin_board.json;
+    - election_log.json;
+    - tally_result.json.
     """
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Lista studenti autorizzati.
-    # Nel prototipo simula la lista ufficiale dell'università.
-    authorized_students = [
-        {
-            "student_id": "s001",
-            "credentials": "password123",
-            "eligible": True,
-        },
-        {
-            "student_id": "s002",
-            "credentials": "password456",
-            "eligible": True,
-        },
-        {
-            "student_id": "s003",
-            "credentials": "password789",
-            "eligible": False,
-        },
-    ]
-
-    with open(AUTHORIZED_STUDENTS_FILE, "w", encoding="utf-8") as file:
-        json.dump(authorized_students, file, indent=4)
+    if not AUTHORIZED_STUDENTS_FILE.exists():
+        raise FileNotFoundError(
+            f"File {AUTHORIZED_STUDENTS_FILE} mancante. "
+            "Crea prima data/authorized_students.json con la lista degli studenti autorizzati."
+        )
 
     # File gestiti dall'Election Server.
     for path in [VOTES_FILE, BULLETIN_BOARD_FILE, ELECTION_LOG_FILE]:
         with open(path, "w", encoding="utf-8") as file:
             json.dump([], file, indent=4)
 
-    # File del risultato finale.
+    # File del risultato finale prodotto dal Tallying Server.
     with open(TALLY_RESULT_FILE, "w", encoding="utf-8") as file:
         json.dump({}, file, indent=4)
 
@@ -268,6 +263,7 @@ def main() -> None:
     print("[0] Inizializzazione dati demo...")
     initialize_demo_data()
     print("Dati demo inizializzati.")
+    print("La lista degli studenti autorizzati non è stata sovrascritta.")
 
     print_section("[1] Controllo server attivi")
 
@@ -277,8 +273,10 @@ def main() -> None:
 
     print_section("[2] Autenticazione dello studente")
 
+    # Studente usato nella demo.
+    # Deve esistere in data/authorized_students.json ed essere eligible=true.
     student_id = "s001"
-    credentials = "password123"
+    credentials = "password001"
 
     print(f"Studente: {student_id}")
 
