@@ -8,8 +8,11 @@ Vengono generate le chiavi per:
 - Election Server;
 - Tallying Server.
 
+Le chiavi private vengono protette tramite passphrase.
 Le chiavi vengono salvate nella cartella keys/.
 """
+
+from getpass import getpass
 
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
@@ -19,6 +22,28 @@ from config import (
     RSA_KEY_SIZE,
     RSA_PUBLIC_EXPONENT,
 )
+
+
+def ask_passphrase(key_name: str) -> str:
+    """
+    Chiede all'utente una passphrase per proteggere la chiave privata.
+
+    La passphrase non viene mostrata a schermo.
+    """
+
+    while True:
+        passphrase = getpass(f"Inserisci passphrase per {key_name}_private.pem: ")
+        confirm = getpass("Conferma passphrase: ")
+
+        if not passphrase:
+            print("Errore: la passphrase non può essere vuota.\n")
+            continue
+
+        if passphrase != confirm:
+            print("Errore: le passphrase non coincidono. Riprova.\n")
+            continue
+
+        return passphrase
 
 
 def generate_and_save_keys(key_name: str) -> None:
@@ -31,7 +56,7 @@ def generate_and_save_keys(key_name: str) -> None:
     - tally
     """
 
-    print(f"Generazione delle chiavi RSA per: {key_name}...")
+    print(f"\nGenerazione delle chiavi RSA per: {key_name}...")
 
     private_key = rsa.generate_private_key(
         public_exponent=RSA_PUBLIC_EXPONENT,
@@ -40,10 +65,14 @@ def generate_and_save_keys(key_name: str) -> None:
 
     public_key = private_key.public_key()
 
+    passphrase = ask_passphrase(key_name)
+
     private_pem = private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.PKCS8,
-        encryption_algorithm=serialization.NoEncryption(),
+        encryption_algorithm=serialization.BestAvailableEncryption(
+            passphrase.encode("utf-8")
+        ),
     )
 
     public_pem = public_key.public_bytes(
@@ -60,8 +89,8 @@ def generate_and_save_keys(key_name: str) -> None:
     with open(public_key_path, "wb") as public_file:
         public_file.write(public_pem)
 
-    print(f"Chiave privata salvata in: {private_key_path}")
-    print(f"Chiave pubblica salvata in:  {public_key_path}\n")
+    print(f"Chiave privata cifrata salvata in: {private_key_path}")
+    print(f"Chiave pubblica salvata in:          {public_key_path}")
 
 
 def main() -> None:
@@ -76,7 +105,7 @@ def main() -> None:
     for entity in entities:
         generate_and_save_keys(entity)
 
-    print("Tutte le chiavi sono state generate correttamente nella cartella keys/.")
+    print("\nTutte le chiavi sono state generate correttamente nella cartella keys/.")
 
 
 if __name__ == "__main__":
