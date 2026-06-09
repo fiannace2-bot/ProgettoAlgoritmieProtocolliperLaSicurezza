@@ -381,19 +381,15 @@ def authenticate():
 # ============================================================
 
 if __name__ == "__main__":
-    """
-    Avvio del server Flask.
-
-    Comando:
-    python3 auth_registration_server.py
-
-    Server disponibile su:
-    http://127.0.0.1:5001
-    """
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    print("Caricamento chiave privata auth all'avvio del server...")
+    get_auth_private_key()
+    print("Chiave privata auth caricata correttamente.")
 
     app.run(
         host="127.0.0.1",
         port=5001,
         debug=True,
+        use_reloader=False,
     )

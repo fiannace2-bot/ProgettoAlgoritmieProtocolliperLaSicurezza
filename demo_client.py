@@ -1,24 +1,27 @@
 """
 demo_client.py
 
-Script dimostrativo end-to-end del prototipo di voto elettronico.
+Client dimostrativo del prototipo di votazione elettronica.
 
-Questo file simula il comportamento di un votante e mostra l'intero flusso:
-1. autenticazione dello studente;
-2. emissione del token firmato revotable;
-3. primo voto;
-4. revoting;
-5. chiusura dell'elezione;
-6. scrutinio;
-7. audit finale.
+Questo script simula il comportamento di un votante e comunica con i server Flask
+tramite richieste HTTP.
 
-NOTA:
-Questo file non implementa direttamente crittografia, tally o audit.
-Si limita a chiamare le funzioni definite negli altri moduli del progetto.
+Server coinvolti:
+- Authentication & Registration Server: http://127.0.0.1:5001
+- Election Server: http://127.0.0.1:5002
+
+Flusso dimostrato:
+1. inizializzazione dati demo;
+2. autenticazione dello studente;
+3. ricezione del token firmato revotable;
+4. primo voto;
+5. revoting;
+6. consultazione Bulletin Board;
+7. chiusura elezione e creazione TallyInput.
 """
 
 import json
-from pathlib import Path
+import requests
 
 from config import (
     DATA_DIR,
@@ -30,238 +33,288 @@ from config import (
     TALLY_PUBLIC_KEY_PATH,
 )
 
-from models import (
-    create_ballot,
-    create_vote_message,
-)
+from models import create_ballot, create_vote_message
+from crypto_utils import load_public_key, encrypt_ballot
 
-from crypto_utils import (
-    load_public_key,
-    encrypt_ballot,
-)
 
-from auth_registration_server import authenticate_and_issue_token
-from election_server import submit_vote, close_election
-from tallying_server import run_tally
-from audit import run_audit
+# ============================================================
+# URL dei server Flask
+# ============================================================
 
+AUTH_SERVER_URL = "http://127.0.0.1:5001"
+ELECTION_SERVER_URL = "http://127.0.0.1:5002"
+
+
+# ============================================================
+# Inizializzazione dati demo
+# ============================================================
 
 def initialize_demo_data() -> None:
     """
-    Inizializza i file dati della demo.
+    Inizializza i file JSON usati dal prototipo.
 
-    Questa funzione serve per avere una demo pulita ogni volta che viene eseguita.
-    Crea la cartella data/ se non esiste e prepara alcuni file JSON vuoti.
-
-    La lista authorized_students.json viene creata con alcuni studenti di esempio.
+    Questa funzione permette di ripartire da una situazione pulita
+    ogni volta che viene eseguita la demo.
     """
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Lista studenti autorizzati.
+    # Nel prototipo simula la lista ufficiale dell'università.
     authorized_students = [
         {
             "student_id": "s001",
             "credentials": "password123",
-            "eligible": True
+            "eligible": True,
         },
         {
             "student_id": "s002",
             "credentials": "password456",
-            "eligible": True
+            "eligible": True,
         },
         {
             "student_id": "s003",
             "credentials": "password789",
-            "eligible": False
-        }
+            "eligible": False,
+        },
     ]
 
     with open(AUTHORIZED_STUDENTS_FILE, "w", encoding="utf-8") as file:
         json.dump(authorized_students, file, indent=4)
 
-    # File che verranno riempiti durante l'esecuzione del protocollo.
-    empty_files = [
-        VOTES_FILE,
-        BULLETIN_BOARD_FILE,
-        ELECTION_LOG_FILE,
-    ]
-
-    for path in empty_files:
+    # File gestiti dall'Election Server.
+    for path in [VOTES_FILE, BULLETIN_BOARD_FILE, ELECTION_LOG_FILE]:
         with open(path, "w", encoding="utf-8") as file:
             json.dump([], file, indent=4)
 
-    # Il risultato finale viene inizializzato come oggetto vuoto.
+    # File del risultato finale.
     with open(TALLY_RESULT_FILE, "w", encoding="utf-8") as file:
         json.dump({}, file, indent=4)
 
+    # Stato interno dell'Authentication & Registration Server.
+    # Serve a evitare che token già emessi in demo precedenti vengano riutilizzati.
+    issued_tokens_file = DATA_DIR / "issued_tokens.json"
+    with open(issued_tokens_file, "w", encoding="utf-8") as file:
+        json.dump({}, file, indent=4)
+
+
+# ============================================================
+# Funzioni HTTP di supporto
+# ============================================================
 
 def print_section(title: str) -> None:
     """
-    Stampa un titolo di sezione per rendere più leggibile l'output della demo.
+    Stampa un titolo di sezione per rendere leggibile l'output.
     """
-
     print("\n" + "=" * 70)
     print(title)
     print("=" * 70)
 
 
+def check_server_health(url: str, name: str) -> None:
+    """
+    Controlla che un server Flask sia attivo.
+    """
+    try:
+        response = requests.get(f"{url}/health", timeout=5)
+        response.raise_for_status()
+        print(f"{name}: attivo.")
+    except requests.exceptions.RequestException:
+        raise RuntimeError(
+            f"{name} non raggiungibile. Avvia il server prima di eseguire la demo."
+        )
+
+
+def authenticate_student(student_id: str, credentials: str) -> dict:
+    """
+    Richiede un token firmato all'Authentication & Registration Server.
+    """
+
+    payload = {
+        "student_id": student_id,
+        "credentials": credentials,
+    }
+
+    response = requests.post(
+        f"{AUTH_SERVER_URL}/authenticate",
+        json=payload,
+        timeout=10,
+    )
+
+    if response.status_code != 200:
+        raise RuntimeError(f"Errore autenticazione: {response.text}")
+
+    return response.json()["signed_token"]
+
+
+def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
+    """
+    Crea una scheda, la cifra e la invia all'Election Server.
+
+    Restituisce la receipt generata dall'Election Server.
+    """
+
+    # Creazione della scheda in chiaro.
+    ballot = create_ballot(candidate_id=candidate_id)
+
+    # Cifratura ibrida della scheda:
+    # AES-GCM per il voto, RSA-OAEP per la chiave simmetrica.
+    encrypted_ballot = encrypt_ballot(ballot, tally_public_key)
+
+    # Creazione del VoteMessage.
+    vote_message = create_vote_message(
+        signed_token=signed_token,
+        encrypted_ballot=encrypted_ballot,
+    )
+
+    # Invio del voto all'Election Server.
+    response = requests.post(
+        f"{ELECTION_SERVER_URL}/cast_vote",
+        json=vote_message,
+        timeout=10,
+    )
+
+    if response.status_code != 200:
+        raise RuntimeError(f"Errore invio voto: {response.text}")
+
+    return response.json()["receipt"]
+
+
+def get_bulletin_board() -> list:
+    """
+    Scarica il contenuto della Bulletin Board dall'Election Server.
+    """
+    response = requests.get(
+        f"{ELECTION_SERVER_URL}/bulletin_board",
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def get_votes_summary() -> dict:
+    """
+    Scarica un riepilogo dei voti dall'Election Server.
+    """
+    response = requests.get(
+        f"{ELECTION_SERVER_URL}/votes",
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def close_election() -> dict:
+    """
+    Chiede all'Election Server di chiudere l'elezione e creare il TallyInput.
+    """
+    response = requests.post(
+        f"{ELECTION_SERVER_URL}/close_election",
+        json={},
+        timeout=10,
+    )
+
+    if response.status_code != 200:
+        raise RuntimeError(f"Errore chiusura elezione: {response.text}")
+
+    return response.json()["tally_input"]
+
+
+# ============================================================
+# Demo principale
+# ============================================================
+
 def main() -> None:
     """
-    Esegue la demo completa del protocollo.
+    Esegue la demo end-to-end fino alla creazione del TallyInput.
+
+    Lo scrutinio vero e proprio verrà eseguito dal Tallying Server
+    quando implementato.
     """
 
-    print_section("DEMO PROTOTIPO DI VOTAZIONE ELETTRONICA UNIVERSITARIA")
+    print_section("DEMO PROTOTIPO DI VOTAZIONE ELETTRONICA")
 
-    # ------------------------------------------------------------
-    # 0. Inizializzazione dei file dati
-    # ------------------------------------------------------------
-
-    print("[0] Inizializzazione dei dati della demo...")
+    print("[0] Inizializzazione dati demo...")
     initialize_demo_data()
-    print("File dati inizializzati correttamente.")
+    print("Dati demo inizializzati.")
 
-    # ------------------------------------------------------------
-    # 1. Autenticazione dello studente
-    # ------------------------------------------------------------
+    print_section("[1] Controllo server attivi")
 
-    print_section("[1] Autenticazione dello studente")
+    check_server_health(AUTH_SERVER_URL, "Authentication & Registration Server")
+    check_server_health(ELECTION_SERVER_URL, "Election Server")
+
+    print_section("[2] Autenticazione dello studente")
 
     student_id = "s001"
     credentials = "password123"
 
     print(f"Studente: {student_id}")
-    print("Invio credenziali all'Authentication & Registration Server...")
+    signed_token = authenticate_student(student_id, credentials)
 
-    signed_token = authenticate_and_issue_token(student_id, credentials)
+    print("Token firmato revotable ricevuto.")
+    print("Pseudonimo nel token:")
+    print(signed_token["token"]["pseudonym"])
 
-    print("Token firmato ricevuto correttamente.")
-    print("Il token consente il revoting durante la finestra elettorale.")
-
-    # ------------------------------------------------------------
-    # 2. Caricamento della chiave pubblica del Tallying Server
-    # ------------------------------------------------------------
-
-    print_section("[2] Caricamento della chiave pubblica del Tallying Server")
+    print_section("[3] Caricamento chiave pubblica del Tallying Server")
 
     tally_public_key = load_public_key(TALLY_PUBLIC_KEY_PATH)
+    print("Chiave pubblica del Tallying Server caricata.")
 
-    print("Chiave pubblica del Tallying Server caricata correttamente.")
-    print("Questa chiave verrà usata per cifrare le schede.")
-
-    # ------------------------------------------------------------
-    # 3. Primo voto
-    # ------------------------------------------------------------
-
-    print_section("[3] Primo voto")
+    print_section("[4] Primo voto")
 
     first_candidate = 1
-
     print(f"Il votante seleziona il candidato {first_candidate}.")
 
-    # Il client crea la scheda in chiaro.
-    ballot_1 = create_ballot(candidate_id=first_candidate)
-
-    # Il client cifra la scheda usando cifratura ibrida:
-    # AES-GCM per la scheda e RSA-OAEP per la chiave simmetrica.
-    encrypted_ballot_1 = encrypt_ballot(ballot_1, tally_public_key)
-
-    # Il client costruisce il messaggio di voto.
-    vote_message_1 = create_vote_message(
+    receipt_1 = cast_vote(
         signed_token=signed_token,
-        encrypted_ballot=encrypted_ballot_1,
+        candidate_id=first_candidate,
+        tally_public_key=tally_public_key,
     )
 
-    # Il messaggio viene inviato all'Election Server.
-    receipt_1 = submit_vote(vote_message_1)
+    print("Primo voto registrato.")
+    print(f"Receipt: {receipt_1['receipt_id']}")
+    print(f"Stato: {receipt_1['status']}")
 
-    print("Primo voto inviato correttamente.")
-    print(f"Receipt ricevuta: {receipt_1['receipt_id']}")
-    print(f"Stato receipt: {receipt_1['status']}")
-
-    # ------------------------------------------------------------
-    # 4. Revoting
-    # ------------------------------------------------------------
-
-    print_section("[4] Revoting")
+    print_section("[5] Revoting")
 
     second_candidate = 2
-
     print(f"Il votante cambia preferenza e seleziona il candidato {second_candidate}.")
 
-    # Il votante crea una nuova scheda.
-    ballot_2 = create_ballot(candidate_id=second_candidate)
-
-    # Anche la nuova scheda viene cifrata con cifratura ibrida.
-    encrypted_ballot_2 = encrypt_ballot(ballot_2, tally_public_key)
-
-    # Il votante usa lo stesso token revotable.
-    vote_message_2 = create_vote_message(
+    receipt_2 = cast_vote(
         signed_token=signed_token,
-        encrypted_ballot=encrypted_ballot_2,
+        candidate_id=second_candidate,
+        tally_public_key=tally_public_key,
     )
 
-    # L'Election Server deve marcare il voto precedente come replaced
-    # e il nuovo voto come active.
-    receipt_2 = submit_vote(vote_message_2)
-
-    print("Revoting completato correttamente.")
-    print(f"Nuova receipt ricevuta: {receipt_2['receipt_id']}")
+    print("Revoting completato.")
+    print(f"Nuova receipt: {receipt_2['receipt_id']}")
     print(f"Stato nuova receipt: {receipt_2['status']}")
-    print("Il voto precedente dovrebbe ora risultare replaced.")
 
-    # ------------------------------------------------------------
-    # 5. Chiusura dell'elezione
-    # ------------------------------------------------------------
+    print_section("[6] Riepilogo voti")
 
-    print_section("[5] Chiusura dell'elezione")
+    votes_summary = get_votes_summary()
+    print(json.dumps(votes_summary, indent=4))
 
-    print("L'Election Server seleziona solo le schede active.")
-    print("Poi crea e firma il TallyInput da inviare al Tallying Server.")
+    print_section("[7] Bulletin Board")
+
+    bulletin_board = get_bulletin_board()
+    print(json.dumps(bulletin_board, indent=4))
+
+    print_section("[8] Chiusura elezione")
 
     tally_input = close_election()
 
-    print("TallyInput creato correttamente.")
-    print("Il TallyInput contiene solo i voti finali validi.")
+    print("TallyInput creato dall'Election Server.")
+    print("Contiene solo le schede finali valide active.")
+    print(json.dumps(tally_input, indent=4))
 
-    # ------------------------------------------------------------
-    # 6. Scrutinio
-    # ------------------------------------------------------------
+    print_section("DEMO COMPLETATA FINO ALLA FASE DI TALLYINPUT")
 
-    print_section("[6] Scrutinio")
-
-    print("Il Tallying Server verifica la firma dell'Election Server.")
-    print("Poi decifra le schede active e calcola il risultato.")
-
-    tally_result = run_tally(tally_input)
-
-    print("Scrutinio completato.")
-    print("Risultato finale:")
-
-    print(f"  Candidato 1: {tally_result['candidate_1_votes']}")
-    print(f"  Candidato 2: {tally_result['candidate_2_votes']}")
-    print(f"  Candidato 3: {tally_result['candidate_3_votes']}")
-    print(f"  Totale voti validi: {tally_result['total_valid_votes']}")
-
-    # ------------------------------------------------------------
-    # 7. Audit finale
-    # ------------------------------------------------------------
-
-    print_section("[7] Audit finale")
-
-    print("L'Audit Module verifica coerenza tra:")
-    print("- voti registrati;")
-    print("- receipt pubblicate sulla Bulletin Board;")
-    print("- voti active/replaced;")
-    print("- risultato firmato dal Tallying Server.")
-
-    audit_ok = run_audit()
-
-    if audit_ok:
-        print("AUDIT PASSED: nessuna anomalia rilevata.")
-    else:
-        print("AUDIT FAILED: sono state rilevate anomalie.")
-
-    print_section("DEMO COMPLETATA")
+    print(
+        "Il passo successivo sarà implementare il Tallying Server, "
+        "che verificherà la firma dell'Election Server, decifrerà i voti "
+        "active e produrrà il risultato finale firmato."
+    )
 
 
 if __name__ == "__main__":

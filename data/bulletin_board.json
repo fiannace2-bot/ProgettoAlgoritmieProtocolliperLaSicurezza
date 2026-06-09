@@ -1,0 +1,16 @@
+[
+    {
+        "receipt_id": "R001",
+        "election_id": "unisa-election-2026",
+        "ballot_hash": "3834716124729f8b56054541965472641c00321b5a832dde40063466eeac8a9b",
+        "timestamp": "2026-06-09T12:26:53.444316+00:00",
+        "status": "replaced"
+    },
+    {
+        "receipt_id": "R002",
+        "election_id": "unisa-election-2026",
+        "ballot_hash": "f817fc24b044fd72e53e52cfe3a898ebd311cbb5cac22d8085cb05d6daf9d912",
+        "timestamp": "2026-06-09T12:26:53.473759+00:00",
+        "status": "active"
+    }
+]
