@@ -1,0 +1,17 @@
+[
+    {
+        "student_id": "s001",
+        "credentials": "password123",
+        "eligible": true
+    },
+    {
+        "student_id": "s002",
+        "credentials": "password456",
+        "eligible": true
+    },
+    {
+        "student_id": "s003",
+        "credentials": "password789",
+        "eligible": false
+    }
+]
