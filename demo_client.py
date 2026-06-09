@@ -9,6 +9,7 @@ tramite richieste HTTP.
 Server coinvolti:
 - Authentication & Registration Server: http://127.0.0.1:5001
 - Election Server: http://127.0.0.1:5002
+- Tallying Server: http://127.0.0.1:5003
 
 Flusso dimostrato:
 1. inizializzazione dati demo;
@@ -17,7 +18,9 @@ Flusso dimostrato:
 4. primo voto;
 5. revoting;
 6. consultazione Bulletin Board;
-7. chiusura elezione e creazione TallyInput.
+7. chiusura elezione e creazione TallyInput;
+8. invio del TallyInput al Tallying Server;
+9. scrutinio e risultato finale firmato.
 """
 
 import json
@@ -43,6 +46,7 @@ from crypto_utils import load_public_key, encrypt_ballot
 
 AUTH_SERVER_URL = "http://127.0.0.1:5001"
 ELECTION_SERVER_URL = "http://127.0.0.1:5002"
+TALLYING_SERVER_URL = "http://127.0.0.1:5003"
 
 
 # ============================================================
@@ -94,6 +98,7 @@ def initialize_demo_data() -> None:
     # Stato interno dell'Authentication & Registration Server.
     # Serve a evitare che token già emessi in demo precedenti vengano riutilizzati.
     issued_tokens_file = DATA_DIR / "issued_tokens.json"
+
     with open(issued_tokens_file, "w", encoding="utf-8") as file:
         json.dump({}, file, indent=4)
 
@@ -119,6 +124,7 @@ def check_server_health(url: str, name: str) -> None:
         response = requests.get(f"{url}/health", timeout=5)
         response.raise_for_status()
         print(f"{name}: attivo.")
+
     except requests.exceptions.RequestException:
         raise RuntimeError(
             f"{name} non raggiungibile. Avvia il server prima di eseguire la demo."
@@ -138,7 +144,7 @@ def authenticate_student(student_id: str, credentials: str) -> dict:
     response = requests.post(
         f"{AUTH_SERVER_URL}/authenticate",
         json=payload,
-        timeout=10,
+        timeout=15,
     )
 
     if response.status_code != 200:
@@ -171,7 +177,7 @@ def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
     response = requests.post(
         f"{ELECTION_SERVER_URL}/cast_vote",
         json=vote_message,
-        timeout=10,
+        timeout=15,
     )
 
     if response.status_code != 200:
@@ -188,7 +194,9 @@ def get_bulletin_board() -> list:
         f"{ELECTION_SERVER_URL}/bulletin_board",
         timeout=10,
     )
+
     response.raise_for_status()
+
     return response.json()
 
 
@@ -200,7 +208,9 @@ def get_votes_summary() -> dict:
         f"{ELECTION_SERVER_URL}/votes",
         timeout=10,
     )
+
     response.raise_for_status()
+
     return response.json()
 
 
@@ -208,10 +218,11 @@ def close_election() -> dict:
     """
     Chiede all'Election Server di chiudere l'elezione e creare il TallyInput.
     """
+
     response = requests.post(
         f"{ELECTION_SERVER_URL}/close_election",
         json={},
-        timeout=10,
+        timeout=15,
     )
 
     if response.status_code != 200:
@@ -220,16 +231,30 @@ def close_election() -> dict:
     return response.json()["tally_input"]
 
 
+def run_tally(tally_input: dict) -> dict:
+    """
+    Invia il TallyInput al Tallying Server e riceve il risultato finale firmato.
+    """
+
+    response = requests.post(
+        f"{TALLYING_SERVER_URL}/tally",
+        json=tally_input,
+        timeout=20,
+    )
+
+    if response.status_code != 200:
+        raise RuntimeError(f"Errore scrutinio: {response.text}")
+
+    return response.json()["tally_result"]
+
+
 # ============================================================
 # Demo principale
 # ============================================================
 
 def main() -> None:
     """
-    Esegue la demo end-to-end fino alla creazione del TallyInput.
-
-    Lo scrutinio vero e proprio verrà eseguito dal Tallying Server
-    quando implementato.
+    Esegue la demo end-to-end fino al risultato finale firmato.
     """
 
     print_section("DEMO PROTOTIPO DI VOTAZIONE ELETTRONICA")
@@ -242,6 +267,7 @@ def main() -> None:
 
     check_server_health(AUTH_SERVER_URL, "Authentication & Registration Server")
     check_server_health(ELECTION_SERVER_URL, "Election Server")
+    check_server_health(TALLYING_SERVER_URL, "Tallying Server")
 
     print_section("[2] Autenticazione dello studente")
 
@@ -249,6 +275,7 @@ def main() -> None:
     credentials = "password123"
 
     print(f"Studente: {student_id}")
+
     signed_token = authenticate_student(student_id, credentials)
 
     print("Token firmato revotable ricevuto.")
@@ -308,12 +335,19 @@ def main() -> None:
     print("Contiene solo le schede finali valide active.")
     print(json.dumps(tally_input, indent=4))
 
-    print_section("DEMO COMPLETATA FINO ALLA FASE DI TALLYINPUT")
+    print_section("[9] Scrutinio")
+
+    tally_result = run_tally(tally_input)
+
+    print("Scrutinio completato dal Tallying Server.")
+    print("Risultato finale firmato:")
+    print(json.dumps(tally_result, indent=4))
+
+    print_section("DEMO COMPLETATA")
 
     print(
-        "Il passo successivo sarà implementare il Tallying Server, "
-        "che verificherà la firma dell'Election Server, decifrerà i voti "
-        "active e produrrà il risultato finale firmato."
+        "La demo ha completato autenticazione, voto, revoting, "
+        "chiusura elezione, scrutinio e pubblicazione del risultato finale."
     )
 
 
