@@ -1,0 +1,12 @@
+{
+    "s001": {
+        "token": {
+            "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
+            "election_id": "unisa-election-2026",
+            "issue_time": "2026-06-09T10:06:49.166573+00:00",
+            "expiry_time": "2026-06-09T12:06:49.166573+00:00",
+            "nonce": "b6ff7c0e-4224-4bfa-9dd0-5e249027095a"
+        },
+        "signature_auth": "TiFx2wgAQjZJzJz5S082gvZeYkCQiwa58TAMDiYz8SAs/IFK6zQnunTgEoWVEiBD57Zemtj9KS6abiqDtdRqXv2RGv9mrfs96AscU0c8Ll9/kMGVHSI7WHPqDzIrpaptQYPG1XhS557tf1Lb/2KBKTorO7OtEft8IqWzSph/w9P91hDL9Kk4FpWHwfmi/SPBUNLpsRWHYAIJTDQL74anGe1HQkLQ21Zt8tbOtlh330M8b8rC634f5ce+qBLKQqFhJdVSCGoCTul3zRT1cN0EpOw7j0P7VAZZSPNq8LKNAPez3qJSwMcBjrbZIb12KAH3zNhCWIYT8hTlFEiUKbzgGA=="
+    }
+}

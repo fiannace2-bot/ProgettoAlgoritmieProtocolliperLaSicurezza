@@ -4,3 +4,4 @@ __pycache__/
 keys/
 venv/
 *.pem
+.env
