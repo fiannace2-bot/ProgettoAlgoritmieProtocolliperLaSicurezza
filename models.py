@@ -170,7 +170,7 @@ def create_vote_message(
     - timestamp e nonce, usati per mitigare replay attack.
 
     Il votante non firma direttamente la scheda con una propria chiave privata:
-    l'autorizzazione è garantita dal token firmato dall'Authentication Server.
+    l'autorizzazione è garantita dal token firmato dall'Authentication & Registration Server.
     """
     return {
         "signed_token": signed_token,
