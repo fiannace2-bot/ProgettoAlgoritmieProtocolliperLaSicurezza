@@ -20,11 +20,14 @@ Flusso dimostrato:
 6. consultazione Bulletin Board;
 7. chiusura elezione e creazione TallyInput;
 8. invio del TallyInput al Tallying Server;
-9. scrutinio e risultato finale firmato.
+9. scrutinio e risultato finale firmato;
+10. audit finale del processo elettorale.
 """
 
 import json
 import requests
+
+from audit import run_audit
 
 from config import (
     DATA_DIR,
@@ -190,6 +193,7 @@ def get_bulletin_board() -> list:
     """
     Scarica il contenuto della Bulletin Board dall'Election Server.
     """
+
     response = requests.get(
         f"{ELECTION_SERVER_URL}/bulletin_board",
         timeout=10,
@@ -204,6 +208,7 @@ def get_votes_summary() -> dict:
     """
     Scarica un riepilogo dei voti dall'Election Server.
     """
+
     response = requests.get(
         f"{ELECTION_SERVER_URL}/votes",
         timeout=10,
@@ -254,7 +259,8 @@ def run_tally(tally_input: dict) -> dict:
 
 def main() -> None:
     """
-    Esegue la demo end-to-end fino al risultato finale firmato.
+    Esegue la demo end-to-end fino al risultato finale firmato
+    e all'audit del processo elettorale.
     """
 
     print_section("DEMO PROTOTIPO DI VOTAZIONE ELETTRONICA")
@@ -343,11 +349,29 @@ def main() -> None:
     print("Risultato finale firmato:")
     print(json.dumps(tally_result, indent=4))
 
+    print_section("[10] Audit finale")
+
+    print("Avvio dell'Audit Module...")
+    print("L'audit verifica la coerenza tra:")
+    print("- voti registrati;")
+    print("- receipt pubblicate sulla Bulletin Board;")
+    print("- stati active/replaced;")
+    print("- risultato finale firmato;")
+    print("- log del processo elettorale.")
+
+    audit_ok = run_audit()
+
+    if audit_ok:
+        print("Audit completato con successo: AUDIT PASSED.")
+    else:
+        print("Audit completato con anomalie: AUDIT FAILED.")
+
     print_section("DEMO COMPLETATA")
 
     print(
         "La demo ha completato autenticazione, voto, revoting, "
-        "chiusura elezione, scrutinio e pubblicazione del risultato finale."
+        "chiusura elezione, scrutinio, pubblicazione del risultato finale "
+        "e audit del processo elettorale."
     )
 
 
