@@ -29,5 +29,12 @@
         "details": {
             "active_ballots": 1
         }
+    },
+    {
+        "event": "VOTE_REJECTED",
+        "timestamp": "2026-06-10T14:05:51.309375+00:00",
+        "details": {
+            "reason": "Firma del token non valida."
+        }
     }
 ]
