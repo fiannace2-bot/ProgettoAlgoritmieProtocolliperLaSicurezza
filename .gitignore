@@ -2,6 +2,10 @@ venv/
 __pycache__/
 *.pyc
 keys/
-venv/
 *.pem
 .env
+data/issued_tokens.json
+data/votes.json
+data/bulletin_board.json
+data/election_log.json
+data/tally_result.json

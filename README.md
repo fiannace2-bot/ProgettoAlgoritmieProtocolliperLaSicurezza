@@ -31,6 +31,7 @@ Il prototipo supporta:
 
 - autenticazione dello studente tramite credenziali simulate;
 - verifica dell’idoneità tramite lista locale di studenti autorizzati;
+- test negativo per studente presente ma non idoneo al voto;
 - emissione di token firmati revotable;
 - cifratura ibrida della scheda di voto;
 - invio del voto cifrato all’Election Server;
@@ -45,11 +46,12 @@ Il prototipo supporta:
 
 Il progetto utilizza:
 
-- **RSA** per firme digitali e cifratura della chiave simmetrica;
-- **AES-GCM** per cifrare la scheda elettorale;
+- **RSA-PSS** per le firme digitali dei token, del TallyInput e del risultato finale;
 - **RSA-OAEP** per cifrare la chiave simmetrica temporanea;
+- **AES-GCM** per cifrare la scheda elettorale;
 - **SHA-256** per generare hash e receipt;
 - **timestamp e nonce** per mitigare replay attack;
+- **passphrase** per proteggere le chiavi private salvate nei file PEM;
 - **PKI simulata** tramite chiavi pubbliche distribuite localmente;
 - **TLS assunto** nel modello teorico per proteggere i canali di comunicazione.
 
@@ -61,7 +63,7 @@ Il client del votante:
 
 1. genera una chiave simmetrica temporanea;
 2. cifra la scheda con AES-GCM;
-3. cifra la chiave simmetrica con la chiave pubblica del Tallying Server;
+3. cifra la chiave simmetrica con RSA-OAEP usando la chiave pubblica del Tallying Server;
 4. invia all’Election Server la scheda cifrata e la chiave di sessione cifrata.
 
 L’Election Server può registrare il voto, ma non può leggerne il contenuto. Solo il Tallying Server possiede la chiave privata necessaria a recuperare la chiave simmetrica e decifrare la scheda.
@@ -95,6 +97,7 @@ project/
 │
 ├── data/
 │   ├── authorized_students.json
+│   ├── issued_tokens.json
 │   ├── votes.json
 │   ├── bulletin_board.json
 │   ├── election_log.json
@@ -108,4 +111,6 @@ project/
 │   ├── tally_private.pem
 │   └── tally_public.pem
 │
+├── requirements.txt
+├── .gitignore
 └── README.md

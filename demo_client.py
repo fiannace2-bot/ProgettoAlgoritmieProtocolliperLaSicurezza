@@ -151,6 +151,34 @@ def authenticate_student(student_id: str, credentials: str) -> dict:
     return response.json()["signed_token"]
 
 
+def test_ineligible_student() -> None:
+    """
+    Test negativo: prova ad autenticare uno studente non idoneo.
+
+    Il risultato atteso è un rifiuto da parte dell'Authentication & Registration Server.
+    Questo dimostra che il requisito di eligibility viene rispettato nel prototipo.
+    """
+
+    payload = {
+        "student_id": "s028",
+        "credentials": "password028",
+    }
+
+    response = requests.post(
+        f"{AUTH_SERVER_URL}/authenticate",
+        json=payload,
+        timeout=15,
+    )
+
+    if response.status_code == 403:
+        print("Test superato: studente non idoneo rifiutato correttamente.")
+        print(f"Risposta server: {response.json()['error']}")
+
+    else:
+        print("Test fallito: lo studente non idoneo non è stato rifiutato.")
+        print(f"Status code ricevuto: {response.status_code}")
+        print(f"Risposta server: {response.text}")
+
 def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
     """
     Crea una scheda, la cifra e la invia all'Election Server.
@@ -270,6 +298,11 @@ def main() -> None:
     check_server_health(AUTH_SERVER_URL, "Authentication & Registration Server")
     check_server_health(ELECTION_SERVER_URL, "Election Server")
     check_server_health(TALLYING_SERVER_URL, "Tallying Server")
+
+
+    print_section("[1.1] Test negativo: studente non idoneo")
+
+    test_ineligible_student()
 
     print_section("[2] Autenticazione dello studente")
 
