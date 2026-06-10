@@ -1,9 +1,9 @@
 {
     "election_id": "unisa-election-2026",
-    "candidate_1_votes": 0,
+    "candidate_1_votes": 1,
     "candidate_2_votes": 1,
     "candidate_3_votes": 0,
     "total_valid_votes": 1,
-    "timestamp": "2026-06-10T08:39:30.774357+00:00",
-    "signature_tally": "xWCcjTM+5XV3ryddUYQDLJYswzyAPhxYwOADaU1WySaAcAsJKp6n0mBpkASh4nx8obLtHdKPhKmhQIt5oYDd/8Rx5ORJC2F8VFa7LoYEIiuYL93J/UAvzkTPdjUdQ4CocP98ZNXrT/CuJ/plUuom4QtD+CBH4RrqUPsMsAZc4iHCyi9xKPBAuW27VmyIKh2RE/Dxsh75UnfeZ/kS/OUQ84uqpLnHvbN+lrMBoFHmTunlqK/dEzOuIr0+qJXtvLmcyQBkpZxDcbo+1PEjgjVOhBb6jH2w4gg6fztg8RhrAu3Cv2AnCpimFnaGAFq0VKT3vefIUURGhDvKMfT87/4pKg=="
+    "timestamp": "2026-06-10T13:56:37.936051+00:00",
+    "signature_tally": "cLGmOxe50oa8MSkgnG/fzT2CSGmasOLrZrN9n8rfFn0uCsD3e0eZ7p43/oT8M4kuGNC7XHxwROmPPJmCAqsiJi4Bn6WBwh+ozxdVYQy4Z4YHFdCo4RBD8gyuF5JQktY8HccTTvG8ZZPYbuFYBPLmc3+P/M6HJL2NtNmOO2vWef2pJ4XefKlP6ZUrq3KkVcXx7x3IGfEjvYhY47q00R4L8dnu40ZQQefA4bBzvNhfjxlFwTpQajt6r9a3gN0QfJ+iVdTKO137dP22PDMykf+rV0o94ZyZLPbt7kf0isuvt9Wi2xsSd3QE4469o+VbiLH9zCVdLy8dE77ij3VO2Fo8GA=="
 }

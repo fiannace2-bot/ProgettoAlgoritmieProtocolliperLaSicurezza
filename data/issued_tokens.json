@@ -3,10 +3,10 @@
         "token": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "election_id": "unisa-election-2026",
-            "issue_time": "2026-06-10T08:39:30.703541+00:00",
-            "expiry_time": "2026-06-10T10:39:30.703541+00:00",
-            "nonce": "ce45275b-9d5c-4cad-8c1d-a6bb27cd3ea2"
+            "issue_time": "2026-06-10T13:56:37.834516+00:00",
+            "expiry_time": "2026-06-10T15:56:37.834516+00:00",
+            "nonce": "b5419874-3faf-40fd-8853-5017bdf66d06"
         },
-        "signature_auth": "QX3JYFEQ0uGdWFSHChVoXCJjbgKYCSh4CyWM4s+FkXUNRFtNH7vfnzAlHBlRdyU3xX//mfNSuBl8HrjOhTeY9AM6YrfisUxyePd8IvOSu5gBn3zgHfWnWFJKq7g325VtqBeXvi0AGZQcJwYDBphOuC4v3LMEYLZ1N88O10JRDkUa7z0xUqSJxSb9cL4/ajr8GzAfYAhXwxr0e+e69/n3RQUmZODd5BopTRp9Qifw2037AggHHpEVVUrgUXqWk8wQMM4i0Vk5Xx69LICNhwWXtPtsoqzuEbQZh+KUJKsx8ij0ZSm3uhC7MZ9IQ1gj0z8ZSK7bHu8mPNX2+cWNyMvq2g=="
+        "signature_auth": "JrTPswjpHHdMesuTAQyUQgMeN1ngBaBC8lSSSDoIp/MwhnpAfp3nOGiwixpPqqambCluxjnUMo6M6TMZqr/xWSP7b8QjYMXrzNjDQWMARD3pBEHfwNkjYvPq3jxDpqnzB17W4prGBYqoZBfh3rrRGNuNkuiD8w83UE79Pgce8bHZg6hOD6rQkf+YjunqVyFzPmls1BGVoGRDdlDUgcXwz1yPYV53DJw7Z1ZTgOll/0PwBdSoTZOeTKAXeMiswjdggrgw8ln4NUGpXGwBVGHygWipNoOf3ZeTAjN9jariG1LBJWmKL+wihnJWa8dwAHonhsvgEA1k2PoHAPedlGscAw=="
     }
 }
