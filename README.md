@@ -56,6 +56,8 @@ Il progetto utilizza:
 * **PKI simulata** tramite chiavi pubbliche distribuite localmente;
 * **TLS assunto** nel modello teorico per proteggere i canali di comunicazione.
 
+Nel prototipo, la PKI viene simulata tramite una cartella locale `keys/`, contenente le chiavi pubbliche e private dei componenti principali. In un sistema reale, le chiavi pubbliche sarebbero distribuite tramite certificati digitali firmati da una Certification Authority, mentre le chiavi private resterebbero custodite separatamente da ciascun server. Questa scelta è una semplificazione implementativa del prototipo locale.
+
 ## Cifratura ibrida
 
 La scheda di voto non viene cifrata direttamente con RSA.

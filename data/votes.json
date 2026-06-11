@@ -2,31 +2,31 @@
     {
         "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
         "encrypted_ballot": {
-            "encrypted_vote": "6U3gt053uWN4PDEOZrMOsJvGtSBzRMPVucI8c91ieScevJxQiVPpLcfS4dHN4Vi5HhzJY5SnQl04",
-            "encrypted_session_key": "s6xcqOkNkoX+8uWsnon74XgUpYOsIbSg/HZ/jKn1UfIYswW8ojsozu/yCeQqH64zZEVzvpH7pi52vShje5UlpSoyq5zlgtnBQg/a5LZS0mvTFf/bsetnJ5fC/F7/dFfrIlvgylEshGcBru4IbsNISGIA8CX2lSESbK8Sjllp5CMo+2EYFndwxeUqkwEglZzbQyU/sNeCPlMqowKEbWioMTU4rcX3npR9WPv0s3HORPGgYRGoVCB5TgnayxWPD7FtBbk7LzNsGJzbyvLJaUKQ37f1h+wqFXwRChRLDNquowFCwrEEe4gOqiC50nKnhq3HU+TWfYZdUI98ZJYh/EG8bg==",
+            "encrypted_vote": "9cnnn0g0lUgjS59QPtBQcpu1UWi5Bl+boaUl2OfkWEyBFeHOqa+SP/35iMjm3Y9+8rrFQ89cy10y",
+            "encrypted_session_key": "tfknYCvOwoY4hd9pA4Ns3TgGYxorN2qfZWTdV5YxkU6qkvwccRtzHaGLG6xRSfEchLPepQlopP0QeojJ1b4Q+Hux/xUKZ4FNYs7JQILhkzA0wzxjywB6Cwj2ceNpFmJW+Hc6h90nQNVt8N7OM0rhfpQARlydhblfnGl6rI9bB7AMWXdCuTUbyfql5tIqqLbcSYZU3d82yJrUYgmTnQ6LObVReqBmobTiy+nIZMlrabAYpbUcq4D90hKo3vGPj0Zljxhg9pwQuFkFR38u9wH0Fo/cPVGRYRrT9ZYUJzXMiRCSoJJzceKJirLvWn5HrPnemeVWJz1sN6p+6wCIyumBgA==",
             "encryption_metadata": {
                 "algorithm": "AES-256-GCM + RSA-OAEP",
-                "aes_nonce": "8CPu1KM1bj9seezA",
-                "tag": "8mWNrl/2/0+1WBJbWSLiRg=="
+                "aes_nonce": "+E+KrKqDj3+eNtDd",
+                "tag": "+j890P50sg8NixvlyCOVRQ=="
             }
         },
         "receipt_id": "R001",
-        "timestamp": "2026-06-10T14:01:36.597517+00:00",
-        "status": "active"
+        "timestamp": "2026-06-11T09:09:50.266872+00:00",
+        "status": "replaced"
     },
     {
         "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
         "encrypted_ballot": {
-            "encrypted_vote": "Mj7vooBatOME+L/WdbFJkHX0Y/JDuzdNxcgV16DGNum+YkQdpFnpu4T7nRocaVQn2vjnp50E9OMX",
-            "encrypted_session_key": "eTms8N8qac72YltdhquDwnoua4mTYpiXxL8vnHEoEMTPKL5eFVnASf/2ru3Xr90Hx7umWNeQcJdSPhybi4/V4Uj+3eNTG95eBVptE9zvtNlCWdfdB2Q/OS0/Qa9yx+87IA1XufgrzxR1JADQtwXioiTXAJZaos+G/KUuU8d+yMP6lfZpFOdbd8RMQM30xhr/dS9CrCcimNSv0sV9Xmwk+pbGP5knkYiFIweVlb4V+ZfW5MGlf+eHASLA3MxBsMnUENZJF/uL7+3C7shoVbzN5MpjSjQo2dcO9TVQMj7HwuB25yqm810IqmMRqvmlh41yLGoaJaXfPyWAnDmgbfDUgg==",
+            "encrypted_vote": "tTTbFPNJWHnkKnt0TSYsyIPlamGHM1pMP+BsyuXWYuOjFCMGx8BVDeLmr4jA1+YaZHRJGSuAnQ2U",
+            "encrypted_session_key": "gIQQm+PRPBcti9Dlfvc6I7ZV2WF+4vUTYwnHkut5aSzky78W6XOCg78Lr345fqNG/1Culf0dA2Mi5rBqRJ1iDN6byLSHvq4/UXgKhXOYL0pMNk34dIU+0PUhqPV/7ZjqVdmXUrn3/87/AUfaFCzn5CowX0MXRMdD6a0BEsG7/BFjKFcN09f451CybCiXh/gPsE6KTMliktO9EUSQCfmqGb+ldKke4/jGhMYQvsy48GSkyfgE90vLNMXTiAAwi8Lzoq2qY4g0HuCofDoU2SOYorR4XdsLBR3JswP7ECV1N+w4pxMh2OIUbilStHtsITySp9DPxqOaorUmEnYkEIoy9g==",
             "encryption_metadata": {
                 "algorithm": "AES-256-GCM + RSA-OAEP",
-                "aes_nonce": "yVs+qQ6LdX3jmUl5",
-                "tag": "BBQZufsQ2pMLA8vrFlVC+Q=="
+                "aes_nonce": "OznGZCmE5+6jB8iD",
+                "tag": "dN3LY8DcjgR09XPxC+gLLw=="
             }
         },
         "receipt_id": "R002",
-        "timestamp": "2026-06-10T14:01:36.618697+00:00",
+        "timestamp": "2026-06-11T09:09:50.287767+00:00",
         "status": "active"
     }
 ]
