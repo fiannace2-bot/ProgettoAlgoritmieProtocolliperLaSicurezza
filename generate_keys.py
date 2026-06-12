@@ -12,6 +12,7 @@ Le chiavi private vengono protette tramite passphrase.
 Le chiavi vengono salvate nella cartella keys/.
 """
 
+import string
 from getpass import getpass
 
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -24,20 +25,50 @@ from config import (
 )
 
 
+def is_valid_passphrase(passphrase: str) -> bool:
+    """
+    Controlla che la passphrase rispetti i requisiti minimi.
+
+    Requisiti:
+    - almeno 6 caratteri;
+    - almeno un numero;
+    - almeno un simbolo.
+    """
+
+    if len(passphrase) < 6:
+        return False
+
+    has_digit = any(char.isdigit() for char in passphrase)
+    has_symbol = any(char in string.punctuation for char in passphrase)
+
+    return has_digit and has_symbol
+
+
 def ask_passphrase(key_name: str) -> str:
     """
     Chiede all'utente una passphrase per proteggere la chiave privata.
 
     La passphrase non viene mostrata a schermo.
+    La passphrase deve rispettare alcuni requisiti minimi di complessità:
+    - almeno 6 caratteri;
+    - almeno un numero;
+    - almeno un simbolo.
     """
 
     while True:
-        passphrase = getpass(f"Inserisci passphrase per {key_name}_private.pem: ")
-        confirm = getpass("Conferma passphrase: ")
+        passphrase = getpass(
+            f"Inserisci passphrase per {key_name}_private.pem "
+            "(minimo 6 caratteri, almeno un numero e almeno un simbolo): "
+        )
 
-        if not passphrase:
-            print("Errore: la passphrase non può essere vuota.\n")
+        if not is_valid_passphrase(passphrase):
+            print(
+                "Errore: la passphrase deve contenere almeno 6 caratteri, "
+                "almeno un numero e almeno un simbolo.\n"
+            )
             continue
+
+        confirm = getpass("Conferma passphrase: ")
 
         if passphrase != confirm:
             print("Errore: le passphrase non coincidono. Riprova.\n")
