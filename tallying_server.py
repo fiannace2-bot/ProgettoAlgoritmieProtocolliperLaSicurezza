@@ -114,27 +114,44 @@ def get_tally_private_key():
     """
     Carica la chiave privata del Tallying Server.
 
-    La chiave privata è protetta da passphrase.
-    La passphrase viene richiesta da terminale tramite getpass().
-
-    La chiave viene mantenuta in cache durante l'esecuzione del server,
-    così non viene richiesta a ogni richiesta HTTP.
+    L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
+    Se la passphrase è errata per 3 volte, il server non viene avviato.
     """
     global _tally_private_key_cache
 
     if _tally_private_key_cache is not None:
         return _tally_private_key_cache
 
-    passphrase = getpass(
-        "Inserisci passphrase della chiave privata tally_private.pem: "
-    )
+    max_attempts = 3
 
-    _tally_private_key_cache = load_private_key(
-        TALLY_PRIVATE_KEY_PATH,
-        passphrase=passphrase,
-    )
+    for attempt in range(1, max_attempts + 1):
+        passphrase = getpass(
+            f"Inserisci passphrase della chiave privata tally_private.pem "
+            f"(tentativo {attempt}/{max_attempts}): "
+        )
 
-    return _tally_private_key_cache
+        try:
+            _tally_private_key_cache = load_private_key(
+                TALLY_PRIVATE_KEY_PATH,
+                passphrase=passphrase,
+            )
+
+            print("Chiave privata tally caricata correttamente.")
+            return _tally_private_key_cache
+
+        except ValueError:
+            remaining_attempts = max_attempts - attempt
+
+            if remaining_attempts > 0:
+                print(
+                    f"Passphrase errata. Tentativi rimanenti: {remaining_attempts}."
+                )
+            else:
+                print(
+                    "Passphrase errata per 3 volte. "
+                    "Avvio del Tallying Server annullato."
+                )
+                raise SystemExit(1)
 
 
 # ============================================================

@@ -109,24 +109,44 @@ def get_election_private_key():
     """
     Carica la chiave privata dell'Election Server.
 
-    Serve per firmare il TallyInput inviato al Tallying Server.
-    La chiave è protetta da passphrase.
+    L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
+    Se la passphrase è errata per 3 volte, il server non viene avviato.
     """
     global _election_private_key_cache
 
     if _election_private_key_cache is not None:
         return _election_private_key_cache
 
-    passphrase = getpass(
-        "Inserisci passphrase della chiave privata election_private.pem: "
-    )
+    max_attempts = 3
 
-    _election_private_key_cache = load_private_key(
-        ELECTION_PRIVATE_KEY_PATH,
-        passphrase=passphrase,
-    )
+    for attempt in range(1, max_attempts + 1):
+        passphrase = getpass(
+            f"Inserisci passphrase della chiave privata election_private.pem "
+            f"(tentativo {attempt}/{max_attempts}): "
+        )
 
-    return _election_private_key_cache
+        try:
+            _election_private_key_cache = load_private_key(
+                ELECTION_PRIVATE_KEY_PATH,
+                passphrase=passphrase,
+            )
+
+            print("Chiave privata election caricata correttamente.")
+            return _election_private_key_cache
+
+        except ValueError:
+            remaining_attempts = max_attempts - attempt
+
+            if remaining_attempts > 0:
+                print(
+                    f"Passphrase errata. Tentativi rimanenti: {remaining_attempts}."
+                )
+            else:
+                print(
+                    "Passphrase errata per 3 volte. "
+                    "Avvio dell'Election Server annullato."
+                )
+                raise SystemExit(1)
 
 
 # ============================================================
