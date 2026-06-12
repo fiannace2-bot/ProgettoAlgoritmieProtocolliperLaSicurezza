@@ -41,7 +41,8 @@ Il prototipo supporta:
 * scrutinio dei voti finali validi;
 * firma digitale del risultato finale;
 * audit finale tramite modulo dedicato;
-* test di manipolazione per verificare che l’audit rilevi incoerenze.
+* test di manipolazione per verificare che l’audit rilevi incoerenze;
+* test di replay attack per verificare che lo stesso messaggio di voto non possa essere riutilizzato.
 
 ## Meccanismi crittografici utilizzati
 
@@ -102,6 +103,7 @@ project/
 ├── tamper_votes.py
 ├── tamper_tally_result.py
 ├── tamper_token.py
+├── replay_attack.py
 │
 ├── data/
 │   ├── authorized_students.json
@@ -317,7 +319,7 @@ L’audit controlla:
 
 L’audit non decifra i voti e non conosce la preferenza espressa dal votante.
 
-## Test di manipolazione
+## Test di manipolazione e attacchi simulati
 
 Il progetto include alcuni script per simulare manipolazioni o comportamenti malevoli. Questi test devono essere eseguiti separatamente rispetto alla demo principale.
 
@@ -328,6 +330,18 @@ AUDIT PASSED
 ```
 
 Gli script di manipolazione vengono eseguiti dopo la demo per verificare che l’Audit Module o i controlli runtime rilevino anomalie.
+
+### Riepilogo degli scenari testati
+
+| Scenario                    | Script / comando                                                                   | Risultato atteso                                            |
+| --------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Studente non idoneo         | `python3 demo_client.py`                                                           | Lo studente `s028` viene rifiutato                          |
+| Revoting                    | `python3 demo_client.py`                                                           | `R001` diventa `replaced`, `R002` resta `active`            |
+| Token alterato              | `python3 tamper_token.py`                                                          | L’Election Server rifiuta il voto                           |
+| Replay attack               | `python3 replay_attack.py`                                                         | Il secondo invio dello stesso `VoteMessage` viene rifiutato |
+| Bulletin Board manipolata   | `python3 demo_client.py` → `python3 tamper_bulletin_board.py` → `python3 audit.py` | `AUDIT FAILED`                                              |
+| Database voti manipolato    | `python3 demo_client.py` → `python3 tamper_votes.py` → `python3 audit.py`          | `AUDIT FAILED`                                              |
+| Risultato finale manipolato | `python3 demo_client.py` → `python3 tamper_tally_result.py` → `python3 audit.py`   | `AUDIT FAILED`                                              |
 
 ### Manipolazione della Bulletin Board
 
@@ -398,6 +412,24 @@ TEST SUPERATO
 ```
 
 L’Election Server deve rifiutare il voto perché, dopo la modifica del token, la firma dell’Authentication & Registration Server non è più valida.
+
+### Replay attack
+
+Simula un attaccante che intercetta un `VoteMessage` valido e prova a reinviarlo identico una seconda volta.
+
+```bash
+python3 replay_attack.py
+```
+
+Risultato atteso:
+
+```text
+Status code primo invio: 200
+Status code secondo invio: 403
+TEST SUPERATO: replay attack rilevato e rifiutato correttamente.
+```
+
+Il primo invio viene accettato perché il messaggio è valido. Il secondo invio viene rifiutato perché contiene lo stesso `nonce` già utilizzato. Questo dimostra che l’Election Server mantiene traccia dei nonce già visti e impedisce il riutilizzo fraudolento di un messaggio valido.
 
 ## Assunzioni del prototipo
 

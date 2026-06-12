@@ -259,7 +259,7 @@ def validate_vote_message(vote_message: Dict[str, Any]) -> Dict[str, Any]:
     message_nonce = vote_message["nonce"]
 
     if message_nonce in _seen_message_nonces:
-        raise PermissionError("Replay rilevato: nonce già utilizzato.")
+        raise PermissionError("Replay rilevato: nonce gia' utilizzato.")
 
     _seen_message_nonces.add(message_nonce)
 
