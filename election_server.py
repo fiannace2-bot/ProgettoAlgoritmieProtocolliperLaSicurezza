@@ -541,7 +541,6 @@ if __name__ == "__main__":
 
     print("Caricamento chiave privata election all'avvio del server...")
     get_election_private_key()
-    print("Chiave privata election caricata correttamente.")
 
     app.run(
         host="127.0.0.1",

@@ -2,31 +2,46 @@
     {
         "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
         "encrypted_ballot": {
-            "encrypted_vote": "btRFRVXLULTZ2yPEMIbIxFpPX6N2m2k4WZZt6Je2+sz96l6LFqIH1dGFShueQNT7L9a8M4ts2Jz7",
-            "encrypted_session_key": "hy/X9H1h5ZJ8GVJsyLtDW49qw1rcAv5TPuioIDgt56NYFpcIPEnvVZlpISDBZQVGEEL9t8Oa3GBpP4iCrkh7FHiMhPt/QkQxXa4KgW0K/39ntm/57/SICmVchLu8H1YNPGdBxp+6PUdgnRi3MgDbFPXtOjT1jJLuvJn7BPaojRJcHLrYobBE1uFYNVgirGd20A2onKuQ9h2YCLqrHqAZU11KaeeVp4+gEWgj0Tt8wTwPH2qeY7qFNTJS3/Pu4NebFBuoWIimQtG2Sv9pt5oT0Ism4kxFhpYg9+y5J91HC0a/xgaR+TFQxLc6ZCYgo0+gu5z8aaR6H9rGV6B2uy5HZg==",
+            "encrypted_vote": "g0YnQX9MzzURuU0EFTeHs/yFXIJNFKfFXJu2MisPQMrpsvlmB53BeqBHT7Wi21SOv6VEylplqdxL",
+            "encrypted_session_key": "E9/WvzX4eC+OuEhj95kWuUuv4ikE5G+D+lSo7WRPk7Tx1Zsi8bmUMubp87/c9P6Sy1QsNUxsosRn2jGTS9xdTKDBf6DkE1+P+vkHUF2R0XqbW/4pB6vcl6d/sxCJQICreK8ZNATZzY3LDZeKzSzp/FIcRrkfrgCYwIW3eSPAzq/GqbRLi2UfQl75WC9gVEvz1eHhwjsuW+ZSdZIaRzlef06ScuV0LP6gJ9aRDZBnFH3uPy12hJ2xoyLaqOUMnqoDsmJ8lhNs29lIejSukHL1XeUEQRvIJiY/DIc1kKi0sD16OrsQeztbfa7JJAKmYiM5ejVButwMhSvpvtgJoTh0Ug==",
             "encryption_metadata": {
                 "algorithm": "AES-256-GCM + RSA-OAEP",
-                "aes_nonce": "NTFlksXeZ2l5Kc4T",
-                "tag": "uv+6dl8o2sf1W6o/Bah9Tw=="
+                "aes_nonce": "wX9tApYpLur7a0Kz",
+                "tag": "dy5kbhpX7tFhdjJc4b66KA=="
             }
         },
         "receipt_id": "R001",
-        "timestamp": "2026-06-12T12:59:13.309952+00:00",
+        "timestamp": "2026-06-14T08:17:38.537284+00:00",
         "status": "replaced"
     },
     {
         "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
         "encrypted_ballot": {
-            "encrypted_vote": "AyEnEwBz2MKB5BCALPcQ5p9Bcxp+oIFHifCwQ46WVmXaRS26EsgRumI2pLu8wPdonHz2QetefSt6",
-            "encrypted_session_key": "ZMoyVbYHyLSKae7rIbpUNpTf1/e7pkIHyD3zVpjkHN4MC7YhxEkus4Ql0JrIi/cuFcyuFtqCCA1S7vrlCOhcgiYshPbvTaul/bQouzDCbh1LvcdCCMGu3BD+Vhsi5O2I+wiTpcYFFCWUtWxmVzlf7R3BHrdrp8tvPM+KZBhrEeBhhcqullq2EMqCJtSOpqLCRnPcmrYOXiwu/6OYsLLQPS0FopaKh3uby6AWJVyHpJAGXYnTlHm1M/O1PphvvEnI7SVWP5bOy+rS9lEw6CQiaDBNESQ8Xpk77CnMoz2Pw0IvdN/xUDmJaovD9T7TNJprwroy5Fk1RdgC9IpuPTI3sw==",
+            "encrypted_vote": "BmUeEyEF97lOk4hmJ2NMxeeqUGdebUYu5HjJmkOe1BqnNQtoGe+/hT+blA7edhDoTjy39qV6fE9J",
+            "encrypted_session_key": "ZYA0/fIGSka+P4tY/58sbdyZOkhQ4EMhlJW93tutxuXj/RAJfv46rp71rVHNGp07RQcVTgMYs2xjs4zw+rlXsiaXyhx7kSFXqqOFX7XI5a6gWRRcm8MbWjHdgwBGcY/lqXYm5T/5mQFxeD7gPnYZOWU5bbWDYLksOl/6Qi6Dzy2U+HyvgocELM/oOdBgxRKZyguBcyaBKfENghe0xQE4lX+cEjMoZs9oXRDZQ7VUjQzTREVGd4kstVF/ARL+ikY49RCBUVNRMY1gCIDWtcQer24BbneT4+WuMv3bD5oDTPs1so9MyUL3h+EfNXLtW7gEI1Ee83ZSI2gMFRWqW6TN1w==",
             "encryption_metadata": {
                 "algorithm": "AES-256-GCM + RSA-OAEP",
-                "aes_nonce": "NpVnKAIFaURwOHoa",
-                "tag": "Jk5UXnVWkJ4mxBuFy2prQQ=="
+                "aes_nonce": "RqUzgk94KPVI4eYp",
+                "tag": "bt5HU115EcHUdvwNtRznQw=="
             }
         },
         "receipt_id": "R002",
-        "timestamp": "2026-06-12T12:59:13.315736+00:00",
+        "timestamp": "2026-06-14T08:17:38.551210+00:00",
+        "status": "replaced"
+    },
+    {
+        "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
+        "encrypted_ballot": {
+            "encrypted_vote": "tLR73FWkXqrSlXUHf8n4GQPB4WwdqrOFbGGVYMf3v1O89eb0jHGJLfgPX/Sy085b1gAOgNDsQqCU",
+            "encrypted_session_key": "WenBNDqXQstz/oRumptvDswl9GUf2pd+CnE4i9gLnfvrr3wpEbZSG68fTQuc8Cs3lFiHiwOu26S6c/rd0bRYBYfCTBVO9Q7F5B5Ux3f0eBYY/XnXxk3NUppkp8Iws5BjEsPKyt7TQalldNVY9wUa7bTe1aGqKKa2ZW1wkNvcMhl53U4s/k2gBvgl8tyg/elRs22NBRi1wj8nOAUZk8hmfIWHdsjXMETTNxZDgSlGoBIXFaQaWXbbOYG8uC3Bxzn0ExOZNLVBgwpmNM7XSIucjx13og2uyAUXMTywMLwz/N/LjUrG5POfRFfBxWlOtLUlWhSJ36ojJIyY8PQlpQrmYg==",
+            "encryption_metadata": {
+                "algorithm": "AES-256-GCM + RSA-OAEP",
+                "aes_nonce": "y/GhGxh4GvjEQuPJ",
+                "tag": "ImFe/1dNpOd3eQyY6EGDPg=="
+            }
+        },
+        "receipt_id": "R003",
+        "timestamp": "2026-06-14T08:24:42.035610+00:00",
         "status": "active"
     }
 ]

@@ -2,15 +2,22 @@
     {
         "receipt_id": "R001",
         "election_id": "unisa-election-2026",
-        "ballot_hash": "ed9e073350bfa717f5303ffcc5c3e79f7aa308182ecd29e361ab24e2db5feb12",
-        "timestamp": "2026-06-12T12:59:13.310000+00:00",
+        "ballot_hash": "bcc40ab2524ba57a31dc06625332d03c8c6c32143981899e56b6b3cf6271a3e7",
+        "timestamp": "2026-06-14T08:17:38.537394+00:00",
         "status": "replaced"
     },
     {
         "receipt_id": "R002",
         "election_id": "unisa-election-2026",
-        "ballot_hash": "c5ede65ea229a29b6c4c5683fb4846c80a900836ce2f4931669c311ef1fb065f",
-        "timestamp": "2026-06-12T12:59:13.316126+00:00",
+        "ballot_hash": "3cf716e56446da9a711eb6c949e34d8777d1ae8a32988f98fe62ef26ccb6f2c4",
+        "timestamp": "2026-06-14T08:17:38.551324+00:00",
+        "status": "replaced"
+    },
+    {
+        "receipt_id": "R003",
+        "election_id": "unisa-election-2026",
+        "ballot_hash": "42fbb65ef342172fc9856626adf17538d5e4f2c01dbee2357553e9733051f4ae",
+        "timestamp": "2026-06-14T08:24:42.036052+00:00",
         "status": "active"
     }
 ]

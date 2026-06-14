@@ -389,7 +389,6 @@ if __name__ == "__main__":
 
     print("Caricamento chiave privata tally all'avvio del server...")
     get_tally_private_key()
-    print("Chiave privata tally caricata correttamente.")
 
     app.run(
         host="127.0.0.1",

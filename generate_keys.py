@@ -25,6 +25,9 @@ from config import (
 )
 
 
+MAX_PASSPHRASE_ATTEMPTS = 3
+
+
 def is_valid_passphrase(passphrase: str) -> bool:
     """
     Controlla che la passphrase rispetti i requisiti minimi.
@@ -49,32 +52,59 @@ def ask_passphrase(key_name: str) -> str:
     Chiede all'utente una passphrase per proteggere la chiave privata.
 
     La passphrase non viene mostrata a schermo.
+
     La passphrase deve rispettare alcuni requisiti minimi di complessità:
     - almeno 6 caratteri;
     - almeno un numero;
     - almeno un simbolo.
+
+    L'utente ha al massimo 3 tentativi.
+    Dopo 3 tentativi non validi, lo script termina.
     """
 
-    while True:
+    for attempt in range(1, MAX_PASSPHRASE_ATTEMPTS + 1):
         passphrase = getpass(
             f"Inserisci passphrase per {key_name}_private.pem "
-            "(minimo 6 caratteri, almeno un numero e almeno un simbolo): "
+            f"(tentativo {attempt}/{MAX_PASSPHRASE_ATTEMPTS}, "
+            "minimo 6 caratteri, almeno un numero e almeno un simbolo): "
         )
 
         if not is_valid_passphrase(passphrase):
+            remaining_attempts = MAX_PASSPHRASE_ATTEMPTS - attempt
+
+            if remaining_attempts > 0:
+                print(
+                    "Errore: la passphrase deve contenere almeno 6 caratteri, "
+                    "almeno un numero e almeno un simbolo."
+                )
+                print(f"Tentativi rimanenti: {remaining_attempts}.\n")
+                continue
+
             print(
-                "Errore: la passphrase deve contenere almeno 6 caratteri, "
-                "almeno un numero e almeno un simbolo.\n"
+                "Errore: passphrase non valida per 3 volte. "
+                "Generazione delle chiavi annullata."
             )
-            continue
+            raise SystemExit(1)
 
         confirm = getpass("Conferma passphrase: ")
 
         if passphrase != confirm:
-            print("Errore: le passphrase non coincidono. Riprova.\n")
-            continue
+            remaining_attempts = MAX_PASSPHRASE_ATTEMPTS - attempt
+
+            if remaining_attempts > 0:
+                print("Errore: le passphrase non coincidono.")
+                print(f"Tentativi rimanenti: {remaining_attempts}.\n")
+                continue
+
+            print(
+                "Errore: conferma errata per 3 volte. "
+                "Generazione delle chiavi annullata."
+            )
+            raise SystemExit(1)
 
         return passphrase
+
+    raise SystemExit(1)
 
 
 def generate_and_save_keys(key_name: str) -> None:

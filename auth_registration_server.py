@@ -402,7 +402,6 @@ if __name__ == "__main__":
 
     print("Caricamento chiave privata auth all'avvio del server...")
     get_auth_private_key()
-    print("Chiave privata auth caricata correttamente.")
 
     app.run(
         host="127.0.0.1",
