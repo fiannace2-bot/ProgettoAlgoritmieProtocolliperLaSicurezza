@@ -14,6 +14,11 @@ from config import BULLETIN_BOARD_FILE
 
 
 def main() -> None:
+
+    # Esegue la manipolazione forzata della prima receipt presente sulla Bulletin Board.
+    # Inverte lo stato del voto ('active' <-> 'replaced') per simulare un tentativo
+    # di alterazione fraudolenta dello storico dei voti o del ciclo di revoting.
+
     with open(BULLETIN_BOARD_FILE, "r", encoding="utf-8") as file:
         bulletin_board = json.load(file)
 

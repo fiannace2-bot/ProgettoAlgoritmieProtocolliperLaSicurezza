@@ -16,6 +16,7 @@ L'audit verifica la coerenza tra:
 Nota importante:
 L'Audit Module non decifra i voti e non conosce la preferenza espressa.
 Il suo compito è verificare la coerenza delle evidenze disponibili.
+
 """
 
 import json
@@ -33,32 +34,29 @@ from config import (
 
 
 class AuditModule:
-    """
-    Classe che implementa i controlli di audit.
-    """
+
+    # Classe che implementa i controlli di audit.
 
     def __init__(self):
         self.audit_passed = True
 
     def log_success(self, message: str) -> None:
-        """
-        Stampa un messaggio di controllo superato.
-        """
+
+        #Stampa un messaggio di controllo superato.
+
         print(f"[OK] {message}")
 
     def log_failure(self, message: str) -> None:
-        """
-        Stampa un messaggio di controllo fallito.
-        """
+
+        #Stampa un messaggio di controllo fallito.
+
         print(f"[FAIL] {message}")
         self.audit_passed = False
 
     def load_json_file(self, path: Path, default_value):
-        """
-        Carica un file JSON.
 
-        Se il file non esiste, restituisce default_value.
-        """
+        # Carica un file JSON. Se il file non esiste, restituisce default_value.
+
         if not path.exists():
             self.log_failure(f"File mancante: {path}")
             return default_value
@@ -72,9 +70,9 @@ class AuditModule:
             return default_value
 
     def load_data(self):
-        """
-        Carica tutti i dati necessari all'audit.
-        """
+
+        # Carica tutti i dati necessari all'audit.
+
         votes = self.load_json_file(VOTES_FILE, [])
         bulletin_board = self.load_json_file(BULLETIN_BOARD_FILE, [])
         logs = self.load_json_file(ELECTION_LOG_FILE, [])
@@ -87,10 +85,9 @@ class AuditModule:
         votes: List[Dict[str, Any]],
         bulletin_board: List[Dict[str, Any]],
     ) -> None:
-        """
-        Verifica che ogni voto registrato abbia una receipt pubblicata
-        sulla Bulletin Board.
-        """
+
+        # Verifica che ogni voto registrato abbia una receipt pubblicata sulla Bulletin Board.
+
         print("\n--- Controllo receipt e voti registrati ---")
 
         receipt_ids_on_board = {
@@ -115,10 +112,9 @@ class AuditModule:
         votes: List[Dict[str, Any]],
         bulletin_board: List[Dict[str, Any]],
     ) -> None:
-        """
-        Verifica che lo stato active/replaced dei voti coincida con lo stato
-        pubblicato nelle receipt sulla Bulletin Board.
-        """
+
+        # Verifica che lo stato active/replaced dei voti coincida con lo stato pubblicato nelle receipt sulla Bulletin Board.
+
         print("\n--- Controllo coerenza status receipt ---")
 
         board_by_receipt = {
@@ -151,9 +147,9 @@ class AuditModule:
         self,
         votes: List[Dict[str, Any]],
     ) -> None:
-        """
-        Verifica che per ciascun pseudonym ci sia al massimo un voto active.
-        """
+
+        # Verifica che per ciascun pseudonym ci sia al massimo un voto active.
+
         print("\n--- Controllo revoting: un solo voto active per pseudonym ---")
 
         active_count_by_pseudonym = {}
@@ -180,9 +176,9 @@ class AuditModule:
                 )
 
     def audit_valid_statuses(self, votes: List[Dict[str, Any]]) -> None:
-        """
-        Verifica che ogni voto abbia uno stato ammesso.
-        """
+
+        # Verifica che ogni voto abbia uno stato ammesso.
+
         print("\n--- Controllo stati dei voti ---")
 
         valid_statuses = {
@@ -208,9 +204,9 @@ class AuditModule:
         votes: List[Dict[str, Any]],
         tally_result: Dict[str, Any],
     ) -> None:
-        """
-        Verifica la coerenza tra numero di voti active e risultato finale.
-        """
+
+        # Verifica la coerenza tra numero di voti active e risultato finale.
+
         print("\n--- Controllo coerenza risultato finale ---")
 
         if not tally_result:
@@ -253,13 +249,12 @@ class AuditModule:
             )
 
     def audit_tally_signature_presence(self, tally_result: Dict[str, Any]) -> None:
-        """
-        Verifica che il risultato finale contenga una firma digitale.
 
-        In questa versione controlliamo la presenza della firma.
-        La verifica crittografica della firma può essere aggiunta se il payload
-        firmato viene ricostruito esattamente come nel Tallying Server.
-        """
+        # Verifica che il risultato finale contenga una firma digitale.
+
+        # In questa versione controlliamo la presenza della firma.
+        # La verifica crittografica della firma può essere aggiunta se il payload firmato viene ricostruito esattamente come nel Tallying Server.
+
         print("\n--- Controllo presenza firma risultato ---")
 
         signature = tally_result.get("signature_tally")
@@ -270,9 +265,9 @@ class AuditModule:
             self.log_success("signature_tally presente nel risultato finale.")
 
     def audit_logs_presence(self, logs: List[Dict[str, Any]]) -> None:
-        """
-        Verifica che siano presenti eventi di log.
-        """
+
+        # Verifica che siano presenti eventi di log.
+
         print("\n--- Controllo presenza log ---")
 
         if not logs:
@@ -281,9 +276,9 @@ class AuditModule:
             self.log_success(f"Log presenti: {len(logs)} eventi registrati.")
 
     def run_full_audit(self) -> bool:
-        """
-        Esegue tutti i controlli di audit.
-        """
+
+        # Esegue tutti i controlli di audit.
+
         print("========================================")
         print(" AVVIO AUDIT DEL PROCESSO ELETTORALE")
         print("========================================")
@@ -311,11 +306,11 @@ class AuditModule:
 
 
 def run_audit() -> bool:
-    """
-    Funzione comoda da chiamare da altri file, ad esempio demo_client.py.
-    """
-    auditor = AuditModule()
-    return auditor.run_full_audit()
+
+   #Funzione comoda da chiamare da altri file, ad esempio demo_client.py.
+
+   auditor = AuditModule()
+   return auditor.run_full_audit()
 
 
 if __name__ == "__main__":

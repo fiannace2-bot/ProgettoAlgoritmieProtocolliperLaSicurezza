@@ -59,6 +59,47 @@ Il progetto utilizza:
 
 Nel prototipo, la PKI viene simulata tramite una cartella locale `keys/`, contenente le chiavi pubbliche e private dei componenti principali. In un sistema reale, le chiavi pubbliche sarebbero distribuite tramite certificati digitali firmati da una Certification Authority, mentre le chiavi private resterebbero custodite separatamente da ciascun server. Questa scelta è una semplificazione implementativa del prototipo locale.
 
+# Analisi prestazionale e misurazioni quantitative
+
+Il progetto include due moduli aggiuntivi per l’analisi delle prestazioni e dell’overhead del protocollo:
+
+* costoopcrittografiche.py
+
+Questo script esegue benchmark quantitativi delle principali operazioni crittografiche del sistema, al fine di valutare l’impatto computazionale delle scelte progettuali.
+
+Le metriche misurate includono:
+
+* generazione chiavi RSA-2048;
+* firma digitale RSA-PSS dei token;
+* cifratura ibrida AES-GCM + RSA-OAEP lato client;
+* verifica della firma e controllo di freschezza lato Election Server;
+* decifratura ibrida e scrutinio lato Tallying Server.
+
+I risultati sono espressi in millisecondi medi per operazione e permettono di stimare la scalabilità del sistema in scenari di carico elevato.
+
+Lo script simula inoltre componenti realistici del protocollo (token JSON, nonce, timestamp, ciphertext) per rendere le misurazioni coerenti con il flusso reale del sistema.
+
+* measurejson.py
+
+Questo modulo fornisce una utility per la misurazione dell’overhead di rete.
+
+In particolare calcola:
+
+* la dimensione in byte dei messaggi JSON scambiati tra i componenti del sistema;
+* l’impatto del payload crittografico sul canale di comunicazione.
+
+La funzione principale serializza gli oggetti del protocollo e ne misura la dimensione in UTF-8, consentendo di stimare l’efficienza del formato dati utilizzato.
+
+# Obiettivo delle misurazioni
+
+Queste analisi non sono parte del protocollo funzionale, ma servono a:
+
+* valutare l’efficienza del sistema;
+* supportare la sezione sperimentale della relazione (WP4 / Capitolo 6);
+* dimostrare la scalabilità del prototipo;
+* quantificare overhead crittografico e di rete.
+
+
 ## Cifratura ibrida
 
 La scheda di voto non viene cifrata direttamente con RSA.
@@ -85,13 +126,15 @@ Alla chiusura dell’elezione viene conteggiata solo l’ultima scheda valida pe
 
 ## Struttura del progetto
 
-```text
+```
 project/
 │
 ├── config.py
 ├── models.py
 ├── crypto_utils.py
 ├── generate_keys.py
+├── costoopcrittografiche.py
+├── measurejson.py
 │
 ├── auth_registration_server.py
 ├── election_server.py

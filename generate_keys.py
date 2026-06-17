@@ -29,14 +29,13 @@ MAX_PASSPHRASE_ATTEMPTS = 3
 
 
 def is_valid_passphrase(passphrase: str) -> bool:
-    """
-    Controlla che la passphrase rispetti i requisiti minimi.
 
-    Requisiti:
-    - almeno 6 caratteri;
-    - almeno un numero;
-    - almeno un simbolo.
-    """
+    # Controlla che la passphrase rispetti i requisiti minimi.
+
+    # Requisiti:
+    # - almeno 6 caratteri;
+    # - almeno un numero;
+    # - almeno un simbolo.
 
     if len(passphrase) < 6:
         return False
@@ -48,19 +47,19 @@ def is_valid_passphrase(passphrase: str) -> bool:
 
 
 def ask_passphrase(key_name: str) -> str:
-    """
-    Chiede all'utente una passphrase per proteggere la chiave privata.
 
-    La passphrase non viene mostrata a schermo.
+    # Chiede all'utente una passphrase per proteggere la chiave privata.
 
-    La passphrase deve rispettare alcuni requisiti minimi di complessità:
-    - almeno 6 caratteri;
-    - almeno un numero;
-    - almeno un simbolo.
+    # La passphrase non viene mostrata a schermo.
 
-    L'utente ha al massimo 3 tentativi.
-    Dopo 3 tentativi non validi, lo script termina.
-    """
+    # La passphrase deve rispettare alcuni requisiti minimi di complessità:
+    # - almeno 6 caratteri;
+    # - almeno un numero;
+    # - almeno un simbolo.
+
+    # L'utente ha al massimo 3 tentativi.
+    # Dopo 3 tentativi non validi, lo script termina.
+
 
     for attempt in range(1, MAX_PASSPHRASE_ATTEMPTS + 1):
         passphrase = getpass(
@@ -108,14 +107,13 @@ def ask_passphrase(key_name: str) -> str:
 
 
 def generate_and_save_keys(key_name: str) -> None:
-    """
-    Genera una coppia di chiavi RSA e la salva in formato PEM.
 
-    key_name indica il nome dell'entità:
-    - auth
-    - election
-    - tally
-    """
+    # Genera una coppia di chiavi RSA e la salva in formato PEM.
+
+    # key_name indica il nome dell'entità:
+    # - auth
+    # - election
+    # - tally
 
     print(f"\nGenerazione delle chiavi RSA per: {key_name}...")
 
@@ -155,9 +153,8 @@ def generate_and_save_keys(key_name: str) -> None:
 
 
 def main() -> None:
-    """
-    Genera tutte le coppie di chiavi necessarie al prototipo.
-    """
+
+    # Genera tutte le coppie di chiavi necessarie al prototipo.
 
     KEYS_DIR.mkdir(parents=True, exist_ok=True)
 

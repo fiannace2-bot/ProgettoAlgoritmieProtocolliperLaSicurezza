@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from flask import Flask, jsonify, request
+import time
 
 from config import (
     ELECTION_ID,
@@ -67,11 +68,11 @@ _tally_private_key_cache = None
 # ============================================================
 
 def save_json_file(path: Path, data) -> None:
-    """
-    Salva dati in formato JSON.
 
-    Se la cartella non esiste, viene creata automaticamente.
-    """
+    # Salva dati in formato JSON.
+
+    # Se la cartella non esiste, viene creata automaticamente.
+
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(path, "w", encoding="utf-8") as file:
@@ -83,9 +84,9 @@ def save_json_file(path: Path, data) -> None:
 # ============================================================
 
 def current_timestamp() -> str:
-    """
-    Restituisce il timestamp corrente in UTC.
-    """
+
+    # Restituisce il timestamp corrente in UTC.
+
     return datetime.now(timezone.utc).isoformat()
 
 
@@ -94,12 +95,12 @@ def current_timestamp() -> str:
 # ============================================================
 
 def get_election_public_key():
-    """
-    Carica la chiave pubblica dell'Election Server.
 
-    Questa chiave serve per verificare che il TallyInput sia stato
-    prodotto dall'Election Server e non sia stato alterato.
-    """
+    # Carica la chiave pubblica dell'Election Server.
+
+    # Questa chiave serve per verificare che il TallyInput sia stato
+    # prodotto dall'Election Server e non sia stato alterato.
+
     global _election_public_key_cache
 
     if _election_public_key_cache is not None:
@@ -111,12 +112,12 @@ def get_election_public_key():
 
 
 def get_tally_private_key():
-    """
-    Carica la chiave privata del Tallying Server.
 
-    L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
-    Se la passphrase è errata per 3 volte, il server non viene avviato.
-    """
+    # Carica la chiave privata del Tallying Server.
+
+    # L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
+    # Se la passphrase è errata per 3 volte, il server non viene avviato.
+
     global _tally_private_key_cache
 
     if _tally_private_key_cache is not None:
@@ -159,15 +160,14 @@ def get_tally_private_key():
 # ============================================================
 
 def validate_tally_input(tally_input: Dict[str, Any]) -> None:
-    """
-    Verifica la correttezza formale del TallyInput.
 
-    Controlli:
-    - presenza dei campi obbligatori;
-    - election_id corretto;
-    - active_ballots deve essere una lista;
-    - firma dell'Election Server valida.
-    """
+    # Verifica la correttezza formale del TallyInput.
+
+    # Controlli:
+    # - presenza dei campi obbligatori;
+    # - election_id corretto;
+    # - active_ballots deve essere una lista;
+    # - firma dell'Election Server valida.
 
     required_fields = [
         "election_id",
@@ -211,16 +211,15 @@ def validate_tally_input(tally_input: Dict[str, Any]) -> None:
 # ============================================================
 
 def count_votes(active_ballots: List[Dict[str, Any]]) -> Dict[int, int]:
-    """
-    Decifra le schede finali valide e conta i voti.
 
-    Restituisce un dizionario:
-    {
-        1: voti candidato 1,
-        2: voti candidato 2,
-        3: voti candidato 3
-    }
-    """
+    # Decifra le schede finali valide e conta i voti.
+
+    # Restituisce un dizionario:
+    # {
+    #    1: voti candidato 1,
+    #    2: voti candidato 2,
+    #    3: voti candidato 3
+    # }
 
     tally_private_key = get_tally_private_key()
 
@@ -249,23 +248,22 @@ def count_votes(active_ballots: List[Dict[str, Any]]) -> Dict[int, int]:
 
 
 def sign_tally_result(result_payload: Dict[str, Any]) -> str:
-    """
-    Firma digitalmente il risultato finale.
 
-    La firma viene prodotta con la chiave privata del Tallying Server.
-    """
+    # Firma digitalmente il risultato finale.
+
+    # La firma viene prodotta con la chiave privata del Tallying Server.
+
     tally_private_key = get_tally_private_key()
 
     return sign_data(tally_private_key, result_payload)
 
 
 def build_signed_tally_result(vote_counts: Dict[int, int]) -> Dict[str, Any]:
-    """
-    Costruisce il risultato finale e lo firma.
 
-    Per evitare incoerenze, la firma viene calcolata sugli stessi campi
-    che verranno poi pubblicati nel TallyResult, esclusa signature_tally.
-    """
+    # Costruisce il risultato finale e lo firma.
+
+    # Per evitare incoerenze, la firma viene calcolata sugli stessi campi
+    # che verranno poi pubblicati nel TallyResult, esclusa signature_tally.
 
     timestamp = current_timestamp()
 
@@ -301,12 +299,12 @@ def build_signed_tally_result(vote_counts: Dict[int, int]) -> Dict[str, Any]:
 
 @app.route("/health", methods=["GET"])
 def health():
-    """
-    Endpoint di test per verificare che il server sia attivo.
 
-    Esempio:
-    curl http://127.0.0.1:5003/health
-    """
+    # Endpoint di test per verificare che il server sia attivo.
+
+    # Esempio:
+    # curl http://127.0.0.1:5003/health
+
     return jsonify(
         {
             "status": "ok",
@@ -317,23 +315,23 @@ def health():
 
 @app.route("/tally", methods=["POST"])
 def tally():
-    """
-    Endpoint che riceve il TallyInput ed esegue lo scrutinio.
 
-    Input JSON atteso:
-    {
-        "election_id": "...",
-        "active_ballots": [...],
-        "timestamp": "...",
-        "signature_election": "..."
-    }
+    # Endpoint che riceve il TallyInput ed esegue lo scrutinio.
 
-    Output:
-    {
-        "message": "Scrutinio completato.",
-        "tally_result": {...}
-    }
-    """
+    # Input JSON atteso:
+    # {
+    #    "election_id": "...",
+    #    "active_ballots": [...],
+    #    "timestamp": "...",
+    #    "signature_election": "..."
+    # }
+
+    # Output:
+    # {
+    #    "message": "Scrutinio completato.",
+    #    "tally_result": {...}
+    # }
+
 
     tally_input = request.get_json(silent=True)
 
@@ -341,6 +339,11 @@ def tally():
         return jsonify({"error": "Payload vuoto o JSON non valido."}), 400
 
     try:
+
+        #inizio conteggio Latenza Scrutinio
+
+        start_tally = time.perf_counter()
+
         validate_tally_input(tally_input)
 
         active_ballots = tally_input["active_ballots"]
@@ -350,6 +353,12 @@ def tally():
         tally_result = build_signed_tally_result(vote_counts)
 
         save_json_file(TALLY_RESULT_FILE, tally_result)
+
+        end_tally = time.perf_counter()
+        latenza_scrutinio_ms = (end_tally - start_tally) * 1000
+        print(f"\n>>> [BENCHMARK] Latenza di Scrutinio e Audit: {latenza_scrutinio_ms:.2f} ms <<<\n")
+
+        #fine conteggio Latenza di Scrutinio
 
         return jsonify(
             {
@@ -373,15 +382,14 @@ def tally():
 # ============================================================
 
 if __name__ == "__main__":
-    """
-    Avvio del server Flask.
 
-    Comando:
-    python3 tallying_server.py
+    # Avvio del server Flask.
 
-    Server disponibile su:
-    http://127.0.0.1:5003
-    """
+    # Comando:
+    # python3 tallying_server.py
+
+    # Server disponibile su:
+    # http://127.0.0.1:5003
 
     print("Caricamento chiave pubblica election all'avvio del server...")
     get_election_public_key()

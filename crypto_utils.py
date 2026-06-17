@@ -26,29 +26,29 @@ from config import AES_KEY_SIZE_BYTES, AES_GCM_NONCE_SIZE
 
 
 def bytes_to_b64(data: bytes) -> str:
-    """
-    Converte bytes in stringa base64.
 
-    Serve perché i bytes non possono essere salvati direttamente in JSON.
-    """
+    # Converte bytes in stringa base64.
+
+    # Serve perché i bytes non possono essere salvati direttamente in JSON.
+
     return base64.b64encode(data).decode("utf-8")
 
 
 def b64_to_bytes(data: str) -> bytes:
-    """
-    Converte una stringa base64 in bytes.
-    """
+
+    # Converte una stringa base64 in bytes.
+
     return base64.b64decode(data.encode("utf-8"))
 
 
 def serialize_data(data: Any) -> bytes:
-    """
-    Converte un dato Python in bytes in modo stabile.
 
-    Se il dato è un dizionario o una lista, viene convertito in JSON ordinato.
-    Questo è importante per firme e hash: lo stesso contenuto deve produrre
-    sempre la stessa rappresentazione.
-    """
+    # Converte un dato Python in bytes in modo stabile.
+
+    # Se il dato è un dizionario o una lista, viene convertito in JSON ordinato.
+    # Questo è importante per firme e hash: lo stesso contenuto deve produrre
+    # sempre la stessa rappresentazione.
+
     if isinstance(data, bytes):
         return data
 
@@ -59,11 +59,11 @@ def serialize_data(data: Any) -> bytes:
 
 
 def load_private_key(path: str, passphrase: str | None = None):
-    """
-    Carica una chiave privata RSA da un file PEM.
 
-    Se la chiave è protetta da passphrase, la passphrase deve essere fornita.
-    """
+    # Carica una chiave privata RSA da un file PEM.
+
+    # Se la chiave è protetta da passphrase, la passphrase deve essere fornita.
+
 
     password_bytes = passphrase.encode("utf-8") if passphrase else None
 
@@ -77,9 +77,8 @@ def load_private_key(path: str, passphrase: str | None = None):
 
 
 def load_public_key(path: str):
-    """
-    Carica una chiave pubblica RSA da un file PEM.
-    """
+
+    #Carica una chiave pubblica RSA da un file PEM.
 
     with open(path, "rb") as key_file:
         public_key = serialization.load_pem_public_key(key_file.read())
@@ -88,11 +87,10 @@ def load_public_key(path: str):
 
 
 def sign_data(private_key, data: Any) -> str:
-    """
-    Firma i dati usando RSA-PSS e SHA-256.
 
-    Restituisce la firma in base64, così può essere salvata in JSON.
-    """
+    # Firma i dati usando RSA-PSS e SHA-256.
+
+    # Restituisce la firma in base64, così può essere salvata in JSON.
 
     data_bytes = serialize_data(data)
 
@@ -109,11 +107,10 @@ def sign_data(private_key, data: Any) -> str:
 
 
 def verify_signature(public_key, data: Any, signature: str) -> bool:
-    """
-    Verifica una firma digitale RSA-PSS.
 
-    La firma viene ricevuta in formato base64.
-    """
+    # Verifica una firma digitale RSA-PSS.
+
+    # La firma viene ricevuta in formato base64.
 
     data_bytes = serialize_data(data)
     signature_bytes = b64_to_bytes(signature)
@@ -135,16 +132,16 @@ def verify_signature(public_key, data: Any, signature: str) -> bool:
 
 
 def encrypt_ballot(ballot: dict, tally_public_key) -> dict:
-    """
-    Esegue la cifratura ibrida della scheda.
 
-    Passaggi:
-    1. serializza la scheda in JSON;
-    2. genera una chiave simmetrica temporanea K_session;
-    3. cifra la scheda con AES-GCM;
-    4. cifra K_session con RSA-OAEP usando PK_tally;
-    5. restituisce una struttura compatibile con models.py.
-    """
+    # Esegue la cifratura ibrida della scheda.
+
+    # Passaggi:
+    # 1. serializza la scheda in JSON;
+    # 2. genera una chiave simmetrica temporanea K_session;
+    # 3. cifra la scheda con AES-GCM;
+    # 4. cifra K_session con RSA-OAEP usando PK_tally;
+    # 5. restituisce una struttura compatibile con models.py.
+
 
     ballot_bytes = serialize_data(ballot)
 
@@ -183,14 +180,13 @@ def encrypt_ballot(ballot: dict, tally_public_key) -> dict:
 
 
 def decrypt_ballot(encrypted_ballot: dict, tally_private_key) -> dict:
-    """
-    Decifra una scheda cifrata con cifratura ibrida.
 
-    Passaggi:
-    1. decifra K_session con RSA-OAEP usando SK_tally;
-    2. usa K_session per decifrare encrypted_vote con AES-GCM;
-    3. restituisce la scheda originale come dizionario Python.
-    """
+    # Decifra una scheda cifrata con cifratura ibrida.
+
+    # Passaggi:
+    # 1. decifra K_session con RSA-OAEP usando SK_tally;
+    # 2. usa K_session per decifrare encrypted_vote con AES-GCM;
+    # 3. restituisce la scheda originale come dizionario Python.
 
     encrypted_vote = b64_to_bytes(encrypted_ballot["encrypted_vote"])
     encrypted_session_key = b64_to_bytes(encrypted_ballot["encrypted_session_key"])
@@ -219,11 +215,10 @@ def decrypt_ballot(encrypted_ballot: dict, tally_private_key) -> dict:
 
 
 def hash_data(data: Any) -> str:
-    """
-    Calcola SHA-256 sui dati forniti.
 
-    Restituisce l'hash in formato esadecimale, comodo per receipt e log.
-    """
+    # Calcola SHA-256 sui dati forniti.
+
+    # Restituisce l'hash in formato esadecimale, comodo per receipt e log.
 
     data_bytes = serialize_data(data)
 
@@ -234,10 +229,9 @@ def hash_data(data: Any) -> str:
 
 
 def generate_nonce(length: int = 16) -> str:
-    """
-    Genera un nonce crittograficamente sicuro.
 
-    Restituisce il nonce in base64, così può essere salvato in JSON.
-    """
+    # Genera un nonce crittograficamente sicuro.
+
+    # Restituisce il nonce in base64, così può essere salvato in JSON.
 
     return bytes_to_b64(os.urandom(length))

@@ -16,9 +16,8 @@ from config import TALLY_RESULT_FILE
 
 
 def main() -> None:
-    """
-    Modifica artificialmente il risultato finale dell'elezione.
-    """
+
+    # Modifica artificialmente il risultato finale dell'elezione.
 
     with open(TALLY_RESULT_FILE, "r", encoding="utf-8") as file:
         tally_result = json.load(file)

@@ -1,7 +1,7 @@
 [
     {
         "event": "VOTE_ACCEPTED",
-        "timestamp": "2026-06-14T08:17:38.539933+00:00",
+        "timestamp": "2026-06-17T08:50:24.918769+00:00",
         "details": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "receipt_id": "R001"
@@ -9,7 +9,7 @@
     },
     {
         "event": "VOTE_REPLACED",
-        "timestamp": "2026-06-14T08:17:38.549694+00:00",
+        "timestamp": "2026-06-17T08:50:24.924246+00:00",
         "details": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "old_receipt_id": "R001"
@@ -17,7 +17,7 @@
     },
     {
         "event": "VOTE_ACCEPTED",
-        "timestamp": "2026-06-14T08:17:38.552061+00:00",
+        "timestamp": "2026-06-17T08:50:24.925706+00:00",
         "details": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "receipt_id": "R002"
@@ -25,29 +25,14 @@
     },
     {
         "event": "ELECTION_CLOSED",
-        "timestamp": "2026-06-14T08:17:38.566014+00:00",
+        "timestamp": "2026-06-17T08:50:24.937202+00:00",
         "details": {
             "active_ballots": 1
         }
     },
     {
-        "event": "VOTE_REJECTED",
-        "timestamp": "2026-06-14T08:19:59.398587+00:00",
-        "details": {
-            "reason": "Firma del token non valida."
-        }
-    },
-    {
         "event": "VOTE_REPLACED",
-        "timestamp": "2026-06-14T08:24:42.034050+00:00",
-        "details": {
-            "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
-            "old_receipt_id": "R001"
-        }
-    },
-    {
-        "event": "VOTE_REPLACED",
-        "timestamp": "2026-06-14T08:24:42.035312+00:00",
+        "timestamp": "2026-06-17T08:54:41.365781+00:00",
         "details": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "old_receipt_id": "R002"
@@ -55,7 +40,7 @@
     },
     {
         "event": "VOTE_ACCEPTED",
-        "timestamp": "2026-06-14T08:24:42.037430+00:00",
+        "timestamp": "2026-06-17T08:54:41.367132+00:00",
         "details": {
             "pseudonym": "07d738796f58d28ad65bc9cdf2c6c5405990865ea10c6dcb95ad6fbede4a4d46",
             "receipt_id": "R003"
@@ -63,9 +48,16 @@
     },
     {
         "event": "VOTE_REJECTED",
-        "timestamp": "2026-06-14T08:24:42.042291+00:00",
+        "timestamp": "2026-06-17T08:54:41.374657+00:00",
         "details": {
             "reason": "Replay rilevato: nonce gia' utilizzato."
+        }
+    },
+    {
+        "event": "VOTE_REJECTED",
+        "timestamp": "2026-06-17T08:55:51.168250+00:00",
+        "details": {
+            "reason": "Firma del token non valida."
         }
     }
 ]

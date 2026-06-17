@@ -13,6 +13,7 @@ Funzioni principali:
 - pubblica la receipt sulla Bulletin Board;
 - registra eventi nel Logging Component;
 - alla chiusura dell'elezione crea un TallyInput firmato per il Tallying Server.
+
 """
 
 import json
@@ -64,11 +65,11 @@ _seen_message_nonces = set()
 # ============================================================
 
 def load_json_file(path: Path, default_value):
-    """
-    Carica un file JSON.
 
-    Se il file non esiste, restituisce default_value.
-    """
+    # Carica un file JSON.
+
+    # Se il file non esiste, restituisce default_value.
+
     if not path.exists():
         return default_value
 
@@ -77,9 +78,9 @@ def load_json_file(path: Path, default_value):
 
 
 def save_json_file(path: Path, data) -> None:
-    """
-    Salva dati in formato JSON, creando la cartella se necessario.
-    """
+
+    # Salva dati in formato JSON, creando la cartella se necessario.
+
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(path, "w", encoding="utf-8") as file:
@@ -91,11 +92,10 @@ def save_json_file(path: Path, data) -> None:
 # ============================================================
 
 def get_auth_public_key():
-    """
-    Carica la chiave pubblica dell'Authentication & Registration Server.
+    #Carica la chiave pubblica dell'Authentication & Registration Server.
 
-    Serve per verificare la firma dei token.
-    """
+    # Serve per verificare la firma dei token.
+
     global _auth_public_key_cache
 
     if _auth_public_key_cache is not None:
@@ -106,12 +106,12 @@ def get_auth_public_key():
 
 
 def get_election_private_key():
-    """
-    Carica la chiave privata dell'Election Server.
 
-    L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
-    Se la passphrase è errata per 3 volte, il server non viene avviato.
-    """
+    # Carica la chiave privata dell'Election Server.
+
+    # L'utente ha al massimo 3 tentativi per inserire la passphrase corretta.
+    # Se la passphrase è errata per 3 volte, il server non viene avviato.
+
     global _election_private_key_cache
 
     if _election_private_key_cache is not None:
@@ -154,11 +154,11 @@ def get_election_private_key():
 # ============================================================
 
 def append_log(event_type: str, details: Dict[str, Any]) -> None:
-    """
-    Aggiunge un evento al log elettorale.
 
-    Questo simula il Logging Component integrato nell'Election Server.
-    """
+    # Aggiunge un evento al log elettorale.
+
+    # Questo simula il Logging Component integrato nell'Election Server.
+
     logs = load_json_file(ELECTION_LOG_FILE, [])
 
     log_entry = {
@@ -172,22 +172,22 @@ def append_log(event_type: str, details: Dict[str, Any]) -> None:
 
 
 def publish_receipt(receipt: Dict[str, Any]) -> None:
-    """
-    Pubblica una receipt sulla Bulletin Board.
 
-    La Bulletin Board è simulata dal file data/bulletin_board.json.
-    """
+    # Pubblica una receipt sulla Bulletin Board.
+
+    # La Bulletin Board è simulata dal file data/bulletin_board.json.
+
     bulletin_board = load_json_file(BULLETIN_BOARD_FILE, [])
     bulletin_board.append(receipt)
     save_json_file(BULLETIN_BOARD_FILE, bulletin_board)
 
 
 def update_bulletin_receipt_status(receipt_id: str, new_status: str) -> None:
-    """
-    Aggiorna lo stato di una receipt già pubblicata sulla Bulletin Board.
 
-    Serve per marcare come replaced una receipt precedente in caso di revoting.
-    """
+    #Aggiorna lo stato di una receipt già pubblicata sulla Bulletin Board.
+
+    #Serve per marcare come replaced una receipt precedente in caso di revoting.
+
     bulletin_board = load_json_file(BULLETIN_BOARD_FILE, [])
 
     for receipt in bulletin_board:
@@ -202,18 +202,18 @@ def update_bulletin_receipt_status(receipt_id: str, new_status: str) -> None:
 # ============================================================
 
 def current_timestamp() -> str:
-    """
-    Restituisce il timestamp corrente in UTC.
-    """
+
+    #Restituisce il timestamp corrente in UTC.
+
     return datetime.now(timezone.utc).isoformat()
 
 
 def parse_timestamp(timestamp: str) -> datetime:
-    """
-    Converte una stringa ISO 8601 in oggetto datetime.
 
-    Gestisce anche eventuale suffisso Z.
-    """
+    #Converte una stringa ISO 8601 in oggetto datetime.
+
+    #Gestisce anche eventuale suffisso Z.
+
     if timestamp.endswith("Z"):
         timestamp = timestamp.replace("Z", "+00:00")
 
@@ -221,17 +221,17 @@ def parse_timestamp(timestamp: str) -> datetime:
 
 
 def validate_signed_token(signed_token: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Verifica il SignedToken ricevuto dal votante.
 
-    Controlli:
-    - struttura del token;
-    - firma dell'Authentication & Registration Server;
-    - election_id corretto;
-    - token non scaduto.
+    #Verifica il SignedToken ricevuto dal votante.
 
-    Se valido, restituisce il contenuto del token.
-    """
+    # Controlli:
+    # - struttura del token;
+    # - firma dell'Authentication & Registration Server;
+    # - election_id corretto;
+    # - token non scaduto.
+
+    # Se valido, restituisce il contenuto del token.
+
     if "token" not in signed_token or "signature_auth" not in signed_token:
         raise ValueError("SignedToken malformato.")
 
@@ -261,15 +261,15 @@ def validate_signed_token(signed_token: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def validate_vote_message(vote_message: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Valida il VoteMessage ricevuto.
 
-    Controlla:
-    - presenza dei campi principali;
-    - token valido;
-    - encrypted_ballot presente;
-    - nonce non già visto.
-    """
+    # Valida il VoteMessage ricevuto.
+
+    # Controlla:
+    #- presenza dei campi principali;
+    # - token valido;
+    # - encrypted_ballot presente;
+    # - nonce non già visto.
+
     required_fields = ["signed_token", "encrypted_ballot", "timestamp", "nonce"]
 
     for field in required_fields:
@@ -301,9 +301,9 @@ def validate_vote_message(vote_message: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def generate_receipt_id(votes: List[Dict[str, Any]]) -> str:
-    """
-    Genera un identificativo semplice per la receipt.
-    """
+
+    #Genera un identificativo semplice per la receipt.
+
     return f"R{len(votes) + 1:03d}"
 
 
@@ -313,9 +313,9 @@ def generate_receipt_id(votes: List[Dict[str, Any]]) -> str:
 
 @app.route("/health", methods=["GET"])
 def health():
-    """
-    Endpoint di test per verificare che il server sia attivo.
-    """
+
+    # Endpoint di test per verificare che il server sia attivo.
+
     return jsonify(
         {
             "status": "ok",
@@ -326,17 +326,18 @@ def health():
 
 @app.route("/cast_vote", methods=["POST"])
 def cast_vote():
-    """
-    Endpoint per ricevere un VoteMessage.
 
-    Input atteso:
-    {
-        "signed_token": {...},
-        "encrypted_ballot": {...},
-        "timestamp": "...",
-        "nonce": "..."
-    }
-    """
+    #Endpoint per ricevere un VoteMessage.
+
+    #Input atteso:
+    #{
+    #    "signed_token": {...},
+    #    "encrypted_ballot": {...},
+    #    "timestamp": "...",
+    #    "nonce": "..."
+    #}
+
+
     vote_message = request.get_json(silent=True)
 
     if not vote_message:
@@ -440,20 +441,20 @@ def cast_vote():
 
 @app.route("/bulletin_board", methods=["GET"])
 def get_bulletin_board():
-    """
-    Restituisce il contenuto della Bulletin Board.
-    """
+
+    #Restituisce il contenuto della Bulletin Board.
+
     bulletin_board = load_json_file(BULLETIN_BOARD_FILE, [])
     return jsonify(bulletin_board), 200
 
 
 @app.route("/votes", methods=["GET"])
 def get_votes_summary():
-    """
-    Restituisce un riassunto dei voti ricevuti.
 
-    Non restituisce voti in chiaro, ma solo conteggi e stati.
-    """
+    #Restituisce un riassunto dei voti ricevuti.
+
+    #Non restituisce voti in chiaro, ma solo conteggi e stati.
+
     votes = load_json_file(VOTES_FILE, [])
     active_votes = [
         vote for vote in votes
@@ -476,12 +477,12 @@ def get_votes_summary():
 
 @app.route("/close_election", methods=["POST"])
 def close_election():
-    """
-    Chiude l'elezione e crea il TallyInput.
 
-    Il TallyInput contiene solo le schede encrypted_ballot con status active.
-    Viene firmato con la chiave privata dell'Election Server.
-    """
+    # Chiude l'elezione e crea il TallyInput.
+
+    # Il TallyInput contiene solo le schede encrypted_ballot con status active.
+    # Viene firmato con la chiave privata dell'Election Server.
+
     try:
         votes = load_json_file(VOTES_FILE, [])
 

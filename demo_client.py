@@ -30,7 +30,9 @@ La lista degli studenti autorizzati deve essere già presente in data/authorized
 
 import json
 import requests
+import time
 
+from measurejson import measure
 from audit import run_audit
 
 from config import (
@@ -61,20 +63,19 @@ TALLYING_SERVER_URL = "http://127.0.0.1:5003"
 # ============================================================
 
 def initialize_demo_data() -> None:
-    """
-    Inizializza solo i file generati durante la demo.
 
-    IMPORTANTE:
-    Questo metodo non modifica authorized_students.json, perché quel file
-    rappresenta la lista ufficiale degli studenti autorizzati.
+    # Inizializza solo i file generati durante la demo.
 
-    Vengono invece svuotati:
-    - issued_tokens.json;
-    - votes.json;
-    - bulletin_board.json;
-    - election_log.json;
-    - tally_result.json.
-    """
+    # IMPORTANTE:
+    # Questo metodo non modifica authorized_students.json, perché quel file
+    # rappresenta la lista ufficiale degli studenti autorizzati.
+
+    # Vengono invece svuotati:
+    # - issued_tokens.json;
+    # - votes.json;
+    # - bulletin_board.json;
+    # - election_log.json;
+    # - tally_result.json.
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -106,18 +107,18 @@ def initialize_demo_data() -> None:
 # ============================================================
 
 def print_section(title: str) -> None:
-    """
-    Stampa un titolo di sezione per rendere leggibile l'output.
-    """
+
+    # Stampa un titolo di sezione per rendere leggibile l'output.
+
     print("\n" + "=" * 70)
     print(title)
     print("=" * 70)
 
 
 def check_server_health(url: str, name: str) -> None:
-    """
-    Controlla che un server Flask sia attivo.
-    """
+
+    # Controlla che un server Flask sia attivo.
+
     try:
         response = requests.get(f"{url}/health", timeout=5)
         response.raise_for_status()
@@ -130,9 +131,8 @@ def check_server_health(url: str, name: str) -> None:
 
 
 def authenticate_student(student_id: str, credentials: str) -> dict:
-    """
-    Richiede un token firmato all'Authentication & Registration Server.
-    """
+
+    # Richiede un token firmato all'Authentication & Registration Server.
 
     payload = {
         "student_id": student_id,
@@ -152,12 +152,11 @@ def authenticate_student(student_id: str, credentials: str) -> dict:
 
 
 def test_ineligible_student() -> None:
-    """
-    Test negativo: prova ad autenticare uno studente non idoneo.
 
-    Il risultato atteso è un rifiuto da parte dell'Authentication & Registration Server.
-    Questo dimostra che il requisito di eligibility viene rispettato nel prototipo.
-    """
+    # Test negativo: prova ad autenticare uno studente non idoneo.
+
+    # Il risultato atteso è un rifiuto da parte dell'Authentication & Registration Server.
+    # Questo dimostra che il requisito di eligibility viene rispettato nel prototipo.
 
     payload = {
         "student_id": "s028",
@@ -180,11 +179,10 @@ def test_ineligible_student() -> None:
         print(f"Risposta server: {response.text}")
 
 def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
-    """
-    Crea una scheda, la cifra e la invia all'Election Server.
 
-    Restituisce la receipt generata dall'Election Server.
-    """
+    # Crea una scheda, la cifra e la invia all'Election Server.
+
+    # Restituisce la receipt generata dall'Election Server.
 
     # Creazione della scheda in chiaro.
     ballot = create_ballot(candidate_id=candidate_id)
@@ -198,6 +196,10 @@ def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
         signed_token=signed_token,
         encrypted_ballot=encrypted_ballot,
     )
+
+    # modifica per misura json (francesca)
+
+    measure(vote_message, "Vote Message")
 
     # Invio del voto all'Election Server.
     response = requests.post(
@@ -213,9 +215,8 @@ def cast_vote(signed_token: dict, candidate_id: int, tally_public_key) -> dict:
 
 
 def get_bulletin_board() -> list:
-    """
-    Scarica il contenuto della Bulletin Board dall'Election Server.
-    """
+
+    # Scarica il contenuto della Bulletin Board dall'Election Server.
 
     response = requests.get(
         f"{ELECTION_SERVER_URL}/bulletin_board",
@@ -228,9 +229,8 @@ def get_bulletin_board() -> list:
 
 
 def get_votes_summary() -> dict:
-    """
-    Scarica un riepilogo dei voti dall'Election Server.
-    """
+
+    # Scarica un riepilogo dei voti dall'Election Server.
 
     response = requests.get(
         f"{ELECTION_SERVER_URL}/votes",
@@ -243,9 +243,8 @@ def get_votes_summary() -> dict:
 
 
 def close_election() -> dict:
-    """
-    Chiede all'Election Server di chiudere l'elezione e creare il TallyInput.
-    """
+
+    # Chiede all'Election Server di chiudere l'elezione e creare il TallyInput.
 
     response = requests.post(
         f"{ELECTION_SERVER_URL}/close_election",
@@ -260,9 +259,8 @@ def close_election() -> dict:
 
 
 def run_tally(tally_input: dict) -> dict:
-    """
-    Invia il TallyInput al Tallying Server e riceve il risultato finale firmato.
-    """
+
+    # Invia il TallyInput al Tallying Server e riceve il risultato finale firmato.
 
     response = requests.post(
         f"{TALLYING_SERVER_URL}/tally",
@@ -281,10 +279,10 @@ def run_tally(tally_input: dict) -> dict:
 # ============================================================
 
 def main() -> None:
-    """
-    Esegue la demo end-to-end fino al risultato finale firmato
-    e all'audit del processo elettorale.
-    """
+
+    # Esegue la demo end-to-end fino al risultato finale firmato
+    # e all'audit del processo elettorale.
+
 
     print_section("DEMO PROTOTIPO DI VOTAZIONE ELETTRONICA")
 
@@ -312,8 +310,9 @@ def main() -> None:
     credentials = "password001"
 
     print(f"Studente: {student_id}")
-
     signed_token = authenticate_student(student_id, credentials)
+
+    measure(signed_token, "Token firmato")
 
     print("Token firmato revotable ricevuto.")
     print("Pseudonimo nel token:")
@@ -329,11 +328,21 @@ def main() -> None:
     first_candidate = 1
     print(f"Il votante seleziona il candidato {first_candidate}.")
 
+   #inizio conteggio per Latenza di Voto
+
+    start_voto = time.perf_counter()
+
     receipt_1 = cast_vote(
         signed_token=signed_token,
         candidate_id=first_candidate,
         tally_public_key=tally_public_key,
     )
+
+    end_voto = time.perf_counter()
+    latenza_voto_ms = (end_voto - start_voto) * 1000
+    print(f"\n>>> [BENCHMARK] Latenza di Voto: {latenza_voto_ms:.2f} ms <<<\n")
+
+    #fine conteggio Latenza di Voto
 
     print("Primo voto registrato.")
     print(f"Receipt: {receipt_1['receipt_id']}")
@@ -344,11 +353,21 @@ def main() -> None:
     second_candidate = 2
     print(f"Il votante cambia preferenza e seleziona il candidato {second_candidate}.")
 
+    #inizio conteggio Latenza Revoting
+
+    start_revote = time.perf_counter()
+
     receipt_2 = cast_vote(
         signed_token=signed_token,
         candidate_id=second_candidate,
         tally_public_key=tally_public_key,
     )
+
+    end_revote = time.perf_counter()
+    latenza_revote_ms = (end_revote - start_revote) * 1000
+    print(f"\n>>> [BENCHMARK] Latenza di Revoting: {latenza_revote_ms:.2f} ms <<<\n")
+
+    #fine conteggio Latenza Revoting
 
     print("Revoting completato.")
     print(f"Nuova receipt: {receipt_2['receipt_id']}")
@@ -367,6 +386,8 @@ def main() -> None:
     print_section("[8] Chiusura elezione")
 
     tally_input = close_election()
+
+    measure(tally_input,"TallyInput")
 
     print("TallyInput creato dall'Election Server.")
     print("Contiene solo le schede finali valide active.")

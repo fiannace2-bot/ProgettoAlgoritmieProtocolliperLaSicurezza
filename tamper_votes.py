@@ -23,9 +23,8 @@ from config import VOTES_FILE
 
 
 def main() -> None:
-    """
-    Modifica artificialmente votes.json per violare la regola del revoting.
-    """
+
+    # Modifica artificialmente votes.json per violare la regola del revoting.
 
     with open(VOTES_FILE, "r", encoding="utf-8") as file:
         votes = json.load(file)

@@ -27,9 +27,8 @@ ELECTION_SERVER_URL = "http://127.0.0.1:5002"
 
 
 def authenticate_student(student_id: str, credentials: str) -> dict:
-    """
-    Richiede un token valido all'Authentication & Registration Server.
-    """
+
+    # Richiede un token valido all'Authentication & Registration Server.
 
     response = requests.post(
         f"{AUTH_SERVER_URL}/authenticate",
@@ -47,9 +46,8 @@ def authenticate_student(student_id: str, credentials: str) -> dict:
 
 
 def main() -> None:
-    """
-    Esegue il test del token alterato.
-    """
+
+    # Esegue il test del token alterato.
 
     print("========================================")
     print(" TEST TOKEN ALTERATO")
